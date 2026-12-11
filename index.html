@@ -1896,19 +1896,22 @@
       }, 2400);
     }
 
+        const STORAGE_KEY = 'metanutri_state_v1';
+
     async function persistState() {
       try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Erro ao salvar no localStorage:', err);
+      }
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
           await window.notebookAppApi.setAppState(appState);
         }
       } catch (err) {
-        console.warn(`Erro ao salvar estado:`, err);
+        console.warn('Erro ao salvar estado:', err);
       }
-    }
-
-    function getSelectedOption(personPlan) {
-      if (!personPlan || !Array.isArray(personPlan.options) || personPlan.options.length === 0) return null;
-      return personPlan.options.find(o => o.id === personPlan.selectedOptionId) || personPlan.options[0];
     }
 
     function getCommonKeysInMeal(meal) {
@@ -3445,29 +3448,46 @@
       switchTab(appState.activeTab || `timeline`);
     }
 
-    async function initApp() {
+        async function initApp() {
+      let loaded = false;
+
       try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
           const saved = await window.notebookAppApi.getAppState();
           if (saved && saved.profiles && saved.meals) {
             appState = saved;
+            loaded = true;
           }
         }
       } catch (err) {
-        console.warn(`Iniciando com plano padrão:`, err);
+        console.warn('Erro ao carregar API externa:', err);
+      }
+
+      if (!loaded) {
+        try {
+          const localRaw = localStorage.getItem(STORAGE_KEY);
+          if (localRaw) {
+            const localSaved = JSON.parse(localRaw);
+            if (localSaved && localSaved.profiles && localSaved.meals) {
+              appState = localSaved;
+            }
+          }
+        } catch (err) {
+          console.warn('Iniciando com plano padrão:', err);
+        }
       }
 
       hydrateUi();
 
-      if (`serviceWorker` in navigator && (window.location.protocol === `https:` || window.location.hostname === `localhost`)) {
-        navigator.serviceWorker.register(`sw.js`).catch(() => {});
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 
-      window.addEventListener(`keydown`, (e) => {
-        if (e.key === `Escape`) closeModal();
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
       });
 
-      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();
       }
     }
