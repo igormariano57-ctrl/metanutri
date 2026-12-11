@@ -1913,7 +1913,10 @@
         console.warn('Erro ao salvar estado:', err);
       }
     }
-
+    function getSelectedOption(personPlan) {
+      if (!personPlan || !Array.isArray(personPlan.options) || personPlan.options.length === 0) return null;
+      return personPlan.options.find(o => o.id === personPlan.selectedOptionId) || personPlan.options;
+    }
     function getCommonKeysInMeal(meal) {
       const amOpt = getSelectedOption(meal.amanda);
       const igOpt = getSelectedOption(meal.igor);
