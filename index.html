@@ -1,0 +1,3478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="haven">
+  <meta name="theme-color" content="#f5f6f5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MetaNutri">
+  <title>MetaNutri — Plano Alimentar Amanda &amp; Igor</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233c5a6e'/%3E%3Cpath d='M18 42c6-14 18-22 28-22-1 12-9 23-22 26l-6-4z' fill='%23e3ebe2'/%3E%3Cpath d='M22 44c4-8 11-14 19-18' stroke='%234f6b53' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Hanken+Grotesk:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Haven) */
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+
+      /* Ink */
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+
+      /* Rules */
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+
+      /* Accents */
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-context: #c3cac6;
+
+      /* Fonts */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Hanken Grotesk', sans-serif;
+      --font-label: 'Outfit', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+
+      /* Semantic */
+      --positive: #4f6b53;
+      --warning: #a8694a;
+      --focus: #3c5a6e;
+      --amanda-wash: #eef3ed;
+      --igor-wash: #edf2f5;
+      --error-wash: #f9ecea;
+      --backdrop: rgba(35, 39, 42, 0.35);
+
+      /* Type scale (Focused Tool / Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .brand-block {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .headline {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+    .subhead {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+    .caption-sage {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--secondary);
+      margin: 0;
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      text-transform: none;
+      color: var(--on-surface-variant);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+      white-space: nowrap;
+    }
+    .btn:hover { background-color: var(--surface-container-high); }
+    .btn:active { background-color: var(--outline-variant); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background-color: var(--on-primary-container); border-color: var(--on-primary-container); }
+    .btn-sage {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--on-primary);
+    }
+    .btn-sage:hover { background-color: var(--on-surface); border-color: var(--on-surface); }
+    .btn-ghost {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--on-surface-variant);
+    }
+    .btn-ghost:hover { background-color: var(--surface-container-high); color: var(--on-surface); }
+    .btn-danger-outline {
+      background-color: var(--surface-container-low);
+      border-color: var(--outline);
+      color: var(--error);
+    }
+    .btn-danger-outline:hover { background-color: var(--error-wash); }
+    .btn-danger-armed {
+      background-color: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger-armed:hover { background-color: var(--error); opacity: 0.92; }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.8125rem;
+    }
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+    .btn-icon-sm {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+    }
+    .btn.is-active {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Navigation Tabs (Desktop) */
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      overflow-x: auto;
+    }
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .nav-tab:hover { color: var(--on-surface); }
+    .nav-tab.is-active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Segmented Control (Amanda | Igor | Lado a Lado) */
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      background-color: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded-lg);
+      gap: 4px;
+    }
+    .seg-btn {
+      min-height: 40px;
+      padding: 0.35rem 0.9rem;
+      border: none;
+      border-radius: var(--rounded);
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--on-surface); background-color: var(--background); }
+    .seg-btn.is-active[data-profile="amanda"] {
+      background-color: var(--surface-container);
+      color: var(--secondary);
+    }
+    .seg-btn.is-active[data-profile="igor"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .seg-btn.is-active[data-profile="couple"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Hairline Panel */
+    .panel {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .panel-tint {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .tag-sage {
+      background-color: var(--surface-container);
+      color: var(--secondary);
+    }
+    .tag-slate {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-neutral {
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+    .tag-warm {
+      background-color: var(--amanda-wash);
+      color: var(--warning);
+    }
+
+    /* Profile Goal & Progress Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .profile-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .profile-card.is-amanda { border-left: 3px solid var(--secondary); }
+    .profile-card.is-igor { border-left: 3px solid var(--primary); }
+    .profile-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .profile-name {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .goal-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--background);
+      border: var(--hairline);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .progress-fill.is-amanda { background-color: var(--secondary); }
+    .progress-fill.is-igor { background-color: var(--primary); }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Toolbar above timeline */
+    .view-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Meal Timeline */
+    .timeline-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .meal-slot {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .meal-slot.is-all-done {
+      background-color: var(--amanda-wash);
+    }
+    .meal-slot-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .meal-slot-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Columns inside meal slot */
+    .meal-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .meal-columns.is-couple {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .person-meal-pane {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      border: var(--hairline);
+    }
+    .person-meal-pane.is-amanda { border-top: 2px solid var(--secondary); }
+    .person-meal-pane.is-igor { border-top: 2px solid var(--primary); }
+    .person-meal-pane.is-checked {
+      background-color: var(--surface-container-low);
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .pane-person-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* Check button */
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 40px;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--rounded-full);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out);
+    }
+    .check-pill:hover { background-color: var(--surface-container-high); color: var(--on-surface); }
+    .check-pill.is-done {
+      background-color: var(--surface-container);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    /* Option Switcher */
+    .option-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .opt-pill {
+      min-height: 36px;
+      padding: 0.2rem 0.7rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .opt-pill:hover { background-color: var(--surface-container-high); color: var(--on-surface); }
+    .opt-pill.is-selected {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .person-meal-pane.is-amanda .opt-pill.is-selected {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    /* Food item list */
+    .food-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .food-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.45rem 0.6rem;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+    }
+    .food-row.is-shared {
+      border-left: 3px solid var(--tertiary);
+    }
+    .food-info {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .food-name {
+      font-weight: 500;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+    .food-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+    .food-qty {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .food-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Forms & Inputs (visible label above!) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      transition: border-color var(--dur-micro) var(--ease-in-out), box-shadow var(--dur-micro) var(--ease-in-out);
+    }
+    .select { padding-right: 2rem; }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+
+    /* Prep Calculator */
+    .prep-summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: 4px;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.65rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .prep-item-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .prep-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .prep-total-badge {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .split-bar {
+      display: flex;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      background-color: var(--background);
+      border: var(--hairline);
+    }
+    .split-amanda { background-color: var(--secondary); }
+    .split-igor { background-color: var(--primary); }
+    .split-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shopping list */
+    .shop-cat-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .shop-cat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.4rem 0.25rem;
+      border-bottom: var(--hairline);
+    }
+    .shop-row:last-child { border-bottom: none; }
+    .shop-check-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .shop-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .shop-row.is-have .shop-name {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables (Haven: no vertical lines, hairlines between rows) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.haven-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    table.haven-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      padding: 0.65rem 0.75rem;
+      border-bottom: var(--hairline-control);
+      white-space: nowrap;
+    }
+    table.haven-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: var(--hairline);
+      font-size: 0.9rem;
+    }
+    table.haven-table tbody tr:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      height: 300px;
+    }
+
+    /* Toast & Inline feedback */
+    .toast-banner {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--on-surface);
+      color: var(--surface-container-low);
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal / Drawer (used only for focused Edit Forms & PWA/Backup) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--backdrop);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 80;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    /* Mobile Bottom Navigation (optimized for S23 Ultra / Android Chrome) */
+    .bottom-nav {
+      display: none;
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .view-panel { display: none; gap: var(--space-lg); }
+    .view-panel.is-active { display: grid; }
+
+    .empty-state {
+      padding: var(--space-lg);
+      text-align: center;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 820px) {
+      .meal-columns.is-couple {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-md) var(--space-md) 5.5rem;
+        gap: var(--space-md);
+      }
+      .top-nav .nav-tabs { display: none; }
+      .segmented { width: 100%; justify-content: space-between; }
+      .seg-btn { flex: 1; justify-content: center; padding: 0.35rem 0.5rem; font-size: 0.8125rem; }
+      .panel, .meal-slot, .shop-cat-card, .profile-card {
+        padding: var(--space-md);
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background-color: var(--surface-container-low);
+        border-top: var(--hairline);
+        padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+        z-index: 50;
+      }
+      .bottom-nav-btn {
+        min-height: 48px;
+        border: none;
+        background: transparent;
+        color: var(--on-surface-variant);
+        font-family: var(--font-label);
+        font-size: 0.75rem;
+        font-weight: 500;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+        border-radius: var(--rounded);
+      }
+      .bottom-nav-btn.is-active {
+        color: var(--primary);
+        background-color: var(--primary-container);
+      }
+      .toast-banner { bottom: 76px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-kicker">
+          <span>Plano Alimentar do Casal</span>
+          <span>·</span>
+          <span>Nutricionista Emmilly Moura Figueiredo (CRN 25254/P)</span>
+        </div>
+        <h1 class="headline">Meta<strong>Nutri</strong></h1>
+        <p class="caption-sage">Acompanhamento diário, preparo conjunto e evolução de Amanda &amp; Igor</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-toggle-edit" onclick="toggleEditMode()">
+          <i data-lucide="pencil" width="16" height="16" aria-hidden="true"></i>
+          <span id="edit-mode-label">Editar plano</span>
+        </button>
+        <button type="button" class="btn" id="btn-open-pwa" onclick="openPwaModal()">
+          <i data-lucide="smartphone" width="16" height="16" aria-hidden="true"></i>
+          <span>PWA &amp; Backup</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION & PROFILE SELECTOR -->
+    <nav class="top-nav" aria-label="Navegação principal">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab is-active" data-tab="timeline" onclick="switchTab('timeline')" role="tab" aria-selected="true">
+          <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+          <span>Refeições do dia</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="prep" onclick="switchTab('prep')" role="tab" aria-selected="false">
+          <i data-lucide="utensils" width="16" height="16" aria-hidden="true"></i>
+          <span>Preparo conjunto</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="shopping" onclick="switchTab('shopping')" role="tab" aria-selected="false">
+          <i data-lucide="shopping-basket" width="16" height="16" aria-hidden="true"></i>
+          <span>Lista de compras</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="measures" onclick="switchTab('measures')" role="tab" aria-selected="false">
+          <i data-lucide="activity" width="16" height="16" aria-hidden="true"></i>
+          <span>Medidas &amp; Evolução</span>
+        </button>
+      </div>
+
+      <div class="segmented" role="group" aria-label="Seletor de perfil">
+        <button type="button" class="seg-btn" data-profile="amanda" onclick="setProfileView('amanda')">Amanda</button>
+        <button type="button" class="seg-btn" data-profile="igor" onclick="setProfileView('igor')">Igor</button>
+        <button type="button" class="seg-btn is-active" data-profile="couple" onclick="setProfileView('couple')">Lado a Lado</button>
+      </div>
+    </nav>
+
+    <!-- PROFILE GOALS & DAILY PROGRESS STRIP -->
+    <section class="summary-grid" id="profile-summary-strip" aria-label="Objetivos e progresso diário"></section>
+
+    <!-- VIEW 1: TIMELINE -->
+    <main id="view-timeline" class="view-panel is-active">
+      <div class="view-toolbar">
+        <div class="toolbar-left">
+          <h2 class="section-title">Linha do tempo <strong>diária</strong></h2>
+          <span class="tag tag-neutral" id="timeline-date-badge"></span>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-sm" id="btn-reset-day" onclick="resetDailyChecks(this)">
+            <i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i>
+            <span>Zerar check-ins de hoje</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-meal" onclick="openAddMealModal()">
+            <i data-lucide="plus" width="14" height="14" aria-hidden="true"></i>
+            <span>Nova refeição</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="timeline-container" class="timeline-list"></div>
+    </main>
+
+    <!-- VIEW 2: JOINT PREP CALCULATOR -->
+    <section id="view-prep" class="view-panel" aria-label="Calculadora de preparo conjunto">
+      <div class="view-toolbar">
+        <div class="toolbar-left">
+          <h2 class="section-title">Calculadora de <strong>preparo conjunto</strong></h2>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="prep-scope-select">Escopo do preparo</label>
+            <select id="prep-scope-select" class="select" onchange="renderPrepCalculator()">
+              <option value="all">Dia inteiro (opções selecionadas)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prep-days-input">Multiplicador (marmitas / dias)</label>
+            <input id="prep-days-input" class="input tabular" type="number" min="1" max="14" value="1" oninput="renderPrepCalculator()">
+          </div>
+          <div class="field">
+            <label for="prep-filter-select">Exibir ingredientes</label>
+            <select id="prep-filter-select" class="select" onchange="renderPrepCalculator()">
+              <option value="common">Apenas em comum (cozinhar juntos)</option>
+              <option value="all">Em comum + individuais</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="prep-summary-cards" id="prep-kpi-cards"></div>
+      <div id="prep-results-container" class="timeline-list"></div>
+    </section>
+
+    <!-- VIEW 3: SHOPPING LIST -->
+    <section id="view-shopping" class="view-panel" aria-label="Lista de compras semanal">
+      <div class="view-toolbar">
+        <div class="toolbar-left">
+          <h2 class="section-title">Lista de compras <strong>semanal</strong></h2>
+          <span class="tag tag-sage" id="shop-progress-tag">0/0 em casa</span>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-sm" id="btn-clear-shop-checks" onclick="clearShoppingChecks(this)">
+            <i data-lucide="eraser" width="14" height="14" aria-hidden="true"></i>
+            <span>Desmarcar todos</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="shop-mode-select">Base da lista</label>
+            <select id="shop-mode-select" class="select" onchange="renderShoppingList()">
+              <option value="selected">Opções ativas do dia</option>
+              <option value="all_options">Todas as opções do plano (variedade)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="shop-days-input">Dias da semana</label>
+            <input id="shop-days-input" class="input tabular" type="number" min="1" max="30" value="7" oninput="renderShoppingList()">
+          </div>
+          <div class="field">
+            <label for="shop-person-select">Para quem</label>
+            <select id="shop-person-select" class="select" onchange="renderShoppingList()">
+              <option value="couple">Casal (Amanda + Igor)</option>
+              <option value="amanda">Apenas Amanda</option>
+              <option value="igor">Apenas Igor</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="subhead" style="margin-bottom: var(--space-sm);">Adicionar item avulso à lista</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="custom-shop-name">Nome do item</label>
+            <input id="custom-shop-name" class="input" type="text" placeholder="Ex.: Azeite extravirgem">
+          </div>
+          <div class="field">
+            <label for="custom-shop-qty">Quantidade</label>
+            <input id="custom-shop-qty" class="input" type="text" placeholder="Ex.: 500 ml">
+          </div>
+          <div class="field">
+            <label for="custom-shop-cat">Categoria</label>
+            <select id="custom-shop-cat" class="select">
+              <option value="Proteínas & Ovos">Proteínas &amp; Ovos</option>
+              <option value="Hortifrúti & Saladas">Hortifrúti &amp; Saladas</option>
+              <option value="Grãos, Pães & Massas">Grãos, Pães &amp; Massas</option>
+              <option value="Laticínios & Queijos">Laticínios &amp; Queijos</option>
+              <option value="Oleaginosas & Despensa">Oleaginosas &amp; Despensa</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="addCustomShoppingItem()">
+              <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+              <span>Adicionar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="shopping-categories-container" class="timeline-list"></div>
+    </section>
+
+    <!-- VIEW 4: MEASURES & EVOLUTION -->
+    <section id="view-measures" class="view-panel" aria-label="Medidas e evolução corporal">
+      <div class="view-toolbar">
+        <div class="toolbar-left">
+          <h2 class="section-title">Medidas &amp; <strong>evolução corporal</strong></h2>
+        </div>
+        <div class="toolbar-right">
+          <div class="segmented" role="group" aria-label="Pessoa das medidas">
+            <button type="button" class="seg-btn is-active" id="meas-tab-amanda" data-profile="amanda" onclick="setMeasurePerson('amanda')">Amanda</button>
+            <button type="button" class="seg-btn" id="meas-tab-igor" data-profile="igor" onclick="setMeasurePerson('igor')">Igor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="measure-kpis"></div>
+
+      <div class="panel">
+        <div class="meal-slot-header">
+          <h3 class="subhead" id="chart-title">Evolução de peso corporal</h3>
+          <span class="label" id="chart-subtitle">Histórico registrado + avaliação inicial</span>
+        </div>
+        <div class="chart-box" style="margin-top: var(--space-md);">
+          <canvas id="evolution-chart" aria-label="Gráfico de evolução corporal"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="subhead" style="margin-bottom: var(--space-md);">Registrar nova pesagem / medidas</h3>
+        <form onsubmit="handleAddMeasurement(event)" class="form-grid">
+          <div class="field">
+            <label for="meas-date">Data</label>
+            <input id="meas-date" class="input tabular" type="date" required>
+          </div>
+          <div class="field">
+            <label for="meas-weight">Peso (kg)</label>
+            <input id="meas-weight" class="input tabular" type="number" step="0.1" min="30" max="250" required>
+          </div>
+          <div class="field">
+            <label for="meas-fat">% Gordura (opcional)</label>
+            <input id="meas-fat" class="input tabular" type="number" step="0.1" min="3" max="60">
+          </div>
+          <div class="field">
+            <label for="meas-lean">Massa magra kg (opcional)</label>
+            <input id="meas-lean" class="input tabular" type="number" step="0.1" min="20" max="150">
+          </div>
+          <div class="field">
+            <label for="meas-cc">Cintura CC cm (opcional)</label>
+            <input id="meas-cc" class="input tabular" type="number" step="0.5" min="40" max="180">
+          </div>
+          <div class="field">
+            <label for="meas-cabd">Abdômen CABD cm (opcional)</label>
+            <input id="meas-cabd" class="input tabular" type="number" step="0.5" min="40" max="180">
+          </div>
+          <div class="field">
+            <label for="meas-cq">Quadril CQ cm (opcional)</label>
+            <input id="meas-cq" class="input tabular" type="number" step="0.5" min="40" max="180">
+          </div>
+          <div class="field">
+            <label for="meas-cb">Braço CB cm (opcional)</label>
+            <input id="meas-cb" class="input tabular" type="number" step="0.5" min="15" max="70">
+          </div>
+          <div class="field">
+            <label for="meas-coxa">Coxa cm (opcional)</label>
+            <input id="meas-coxa" class="input tabular" type="number" step="0.5" min="25" max="100">
+          </div>
+          <div class="field">
+            <label for="meas-note">Observação</label>
+            <input id="meas-note" class="input" type="text" placeholder="Ex.: Em jejum pela manhã">
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+              <span>Salvar registro</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="summary-grid" id="baseline-details-grid"></div>
+
+      <div class="panel">
+        <div class="meal-slot-header">
+          <h3 class="subhead">Histórico de registros</h3>
+          <span class="label">Toque em editar para ajustar qualquer medida</span>
+        </div>
+        <div class="table-wrap" style="margin-top: var(--space-sm);">
+          <table class="haven-table" id="measurements-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Peso</th>
+                <th>IMC</th>
+                <th>% Gord.</th>
+                <th>M. Magra</th>
+                <th>CC / CABD</th>
+                <th>CQ / CB / Coxa</th>
+                <th>Obs.</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="measurements-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Fonte: Planos alimentares de Amanda Pereira de Sousa e Igor Mariano — Nutricionista Emmilly Moura Figueiredo (CRN 25254/P).</span>
+      <span>MetaNutri · Salvamento automático ativo</span>
+    </footer>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Navegação móvel">
+    <button type="button" class="bottom-nav-btn is-active" data-tab="timeline" onclick="switchTab('timeline')">
+      <i data-lucide="clock" width="20" height="20" aria-hidden="true"></i>
+      <span>Refeições</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="prep" onclick="switchTab('prep')">
+      <i data-lucide="utensils" width="20" height="20" aria-hidden="true"></i>
+      <span>Preparo</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="shopping" onclick="switchTab('shopping')">
+      <i data-lucide="shopping-basket" width="20" height="20" aria-hidden="true"></i>
+      <span>Compras</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="measures" onclick="switchTab('measures')">
+      <i data-lucide="activity" width="20" height="20" aria-hidden="true"></i>
+      <span>Medidas</span>
+    </button>
+  </nav>
+
+  <!-- MODAL FOR EDITING / ADDING -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if (event.target === this) closeModal()">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="subhead" id="modal-title">Editar</h3>
+        <button type="button" class="btn btn-ghost btn-icon-sm" onclick="closeModal()" aria-label="Fechar janela">
+          <i data-lucide="x" width="18" height="18" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="modal-body" style="display: grid; gap: var(--space-md);"></div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       DEFAULT DATA — Grounded 100% in Amanda & Igor PDFs
+    ============================================================ */
+    function createDefaultState() {
+      return {
+        version: 1,
+        activeTab: `timeline`,
+        activeProfileView: `couple`,
+        editMode: false,
+        measurePerson: `amanda`,
+        profiles: {
+          amanda: {
+            id: `amanda`,
+            name: `Amanda Pereira de Sousa`,
+            shortName: `Amanda`,
+            goal: `Perda de peso`,
+            targetWeight: 56.0,
+            height: 1.60,
+            age: 30,
+            baselineNote: `IMC inicial 23,55 kg/m² (Eutrofia) · Dobras (mm): Tríceps 20, Escápula 14, Tórax 13, Axilar 15, Abd 24, Ilíaca 20, Coxa 18 · Circunferências (cm): CB 26, CP 87, CC 75, CABD 81, CQ 98, Coxa 50, Pant 33`,
+            skinfolds: { triceps: 20, escapula: 14, torax: 13, axilar: 15, abd: 24, iliaca: 20, coxa: 18 },
+            measurements: [
+              {
+                id: `amanda-base`,
+                date: `2026-12-01`,
+                weight: 60.3,
+                fatPct: 24.4,
+                leanMass: 45.6,
+                cb: 26, cp: 87, cc: 75, cabd: 81, cq: 98, coxa: 50, pant: 33,
+                note: `Avaliação inicial (PDF)`
+              }
+            ]
+          },
+          igor: {
+            id: `igor`,
+            name: `Igor Mariano`,
+            shortName: `Igor`,
+            goal: `Hipertrofia`,
+            targetWeight: 78.0,
+            height: 1.69,
+            age: 31,
+            baselineNote: `Circunferências iniciais (cm): CB 34, CP 107, CC 82, CABD 88, CQ 101, Coxa 61, Pant 35`,
+            skinfolds: null,
+            measurements: [
+              {
+                id: `igor-base`,
+                date: `2026-12-01`,
+                weight: 74.0,
+                fatPct: null,
+                leanMass: null,
+                cb: 34, cp: 107, cc: 82, cabd: 88, cq: 101, coxa: 61, pant: 35,
+                note: `Avaliação inicial (PDF)`
+              }
+            ]
+          }
+        },
+        meals: [
+          {
+            id: `meal-cafe`,
+            name: `Café da manhã`,
+            time: `06:30`,
+            amanda: {
+              selectedOptionId: `am-cafe-1`,
+              checked: false,
+              options: [
+                {
+                  id: `am-cafe-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `i1`, name: `Pão francês`, qty: 1, unit: `unidade`, category: `Grãos, Pães & Massas`, commonKey: `pao frances` },
+                    { id: `i2`, name: `Ovos`, qty: 2, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `i3`, name: `Café sem açúcar`, qty: 1, unit: `xícara`, category: `Oleaginosas & Despensa`, commonKey: `cafe` }
+                  ]
+                },
+                {
+                  id: `am-cafe-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `i4`, name: `Pão integral`, qty: 2, unit: `fatias`, category: `Grãos, Pães & Massas`, commonKey: `pao integral` },
+                    { id: `i5`, name: `Ovos`, qty: 2, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `i6`, name: `Queijo coalho`, qty: 20, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `i7`, name: `Café sem açúcar`, qty: 50, unit: `ml`, category: `Oleaginosas & Despensa`, commonKey: `cafe` }
+                  ]
+                },
+                {
+                  id: `am-cafe-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `i8`, name: `Omelete (ovos inteiros + verduras)`, qty: 2, unit: `ovos`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `i9`, name: `Mamão`, qty: 120, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `mamao` },
+                    { id: `i10`, name: `Psyllium`, qty: 1, unit: `colher de sopa`, category: `Oleaginosas & Despensa`, commonKey: `psyllium` },
+                    { id: `i11`, name: `Café sem açúcar`, qty: 1, unit: `xícara`, category: `Oleaginosas & Despensa`, commonKey: `cafe` },
+                    { id: `i12`, name: `Leite em pó desnatado`, qty: 1, unit: `colher de sobremesa`, category: `Laticínios & Queijos`, commonKey: `leite em po desnatado` }
+                  ]
+                }
+              ]
+            },
+            igor: {
+              selectedOptionId: `ig-cafe-1`,
+              checked: false,
+              options: [
+                {
+                  id: `ig-cafe-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `ig1`, name: `Pão francês`, qty: 1, unit: `unidade`, category: `Grãos, Pães & Massas`, commonKey: `pao frances` },
+                    { id: `ig2`, name: `Ovos`, qty: 2, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `ig3`, name: `Queijo coalho`, qty: 30, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `ig4`, name: `Café descafeinado`, qty: 1, unit: `xícara`, category: `Oleaginosas & Despensa`, commonKey: `cafe descafeinado` }
+                  ]
+                },
+                {
+                  id: `ig-cafe-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `ig5`, name: `Pão integral`, qty: 2, unit: `fatias`, category: `Grãos, Pães & Massas`, commonKey: `pao integral` },
+                    { id: `ig6`, name: `Ovos`, qty: 2, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `ig7`, name: `Queijo coalho`, qty: 40, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `ig8`, name: `Café descafeinado`, qty: 50, unit: `ml`, category: `Oleaginosas & Despensa`, commonKey: `cafe descafeinado` },
+                    { id: `ig9`, name: `Leite em pó integral`, qty: 15, unit: `g`, category: `Laticínios & Queijos`, commonKey: `leite em po integral` }
+                  ]
+                },
+                {
+                  id: `ig-cafe-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `ig10`, name: `Cuscuz`, qty: 130, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `cuscuz` },
+                    { id: `ig11`, name: `Ovos`, qty: 3, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `ig12`, name: `Queijo`, qty: 30, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `ig13`, name: `Café descafeinado`, qty: 1, unit: `xícara`, category: `Oleaginosas & Despensa`, commonKey: `cafe descafeinado` },
+                    { id: `ig14`, name: `Leite em pó desnatado`, qty: 1, unit: `colher de sobremesa`, category: `Laticínios & Queijos`, commonKey: `leite em po desnatado` }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            id: `meal-lanche-manha`,
+            name: `Lanche da manhã`,
+            time: `09:30`,
+            amanda: {
+              selectedOptionId: `am-lm-1`,
+              checked: false,
+              options: [
+                {
+                  id: `am-lm-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `am13`, name: `Whey protein`, qty: 2, unit: `scoops`, category: `Proteínas & Ovos`, commonKey: `whey protein` },
+                    { id: `am14`, name: `Leite em pó desnatado`, qty: 1, unit: `colher de sopa`, category: `Laticínios & Queijos`, commonKey: `leite em po desnatado` },
+                    { id: `am15`, name: `Banana`, qty: 1, unit: `unidade`, category: `Hortifrúti & Saladas`, commonKey: `banana` }
+                  ]
+                },
+                {
+                  id: `am-lm-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `am16`, name: `Leite em pó desnatado`, qty: 1, unit: `colher de sopa`, category: `Laticínios & Queijos`, commonKey: `leite em po desnatado` },
+                    { id: `am17`, name: `Cacau em pó`, qty: 0, unit: `a gosto`, category: `Oleaginosas & Despensa`, commonKey: `cacau em po` },
+                    { id: `am18`, name: `Castanha de caju`, qty: 15, unit: `g`, category: `Oleaginosas & Despensa`, commonKey: `castanha de caju` },
+                    { id: `am19`, name: `Kiwi`, qty: 1, unit: `unidade`, category: `Hortifrúti & Saladas`, commonKey: `kiwi` }
+                  ]
+                },
+                {
+                  id: `am-lm-3`,
+                  label: `Opção 3`,
+                  items: []
+                }
+              ]
+            },
+            igor: {
+              selectedOptionId: `ig-lm-1`,
+              checked: false,
+              options: [
+                {
+                  id: `ig-lm-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `ig15`, name: `Whey protein`, qty: 2, unit: `scoops`, category: `Proteínas & Ovos`, commonKey: `whey protein` },
+                    { id: `ig16`, name: `Leite em pó desnatado`, qty: 1, unit: `colher de sopa`, category: `Laticínios & Queijos`, commonKey: `leite em po desnatado` },
+                    { id: `ig17`, name: `Uva`, qty: 15, unit: `unidades`, category: `Hortifrúti & Saladas`, commonKey: `uva` },
+                    { id: `ig18`, name: `Castanha de caju`, qty: 15, unit: `g`, category: `Oleaginosas & Despensa`, commonKey: `castanha de caju` }
+                  ]
+                },
+                {
+                  id: `ig-lm-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `ig19`, name: `Banana`, qty: 1, unit: `unidade`, category: `Hortifrúti & Saladas`, commonKey: `banana` },
+                    { id: `ig20`, name: `Aveia`, qty: 2, unit: `colheres de sopa`, category: `Grãos, Pães & Massas`, commonKey: `aveia` },
+                    { id: `ig21`, name: `Queijo coalho`, qty: 30, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `ig22`, name: `Pasta de amendoim`, qty: 20, unit: `g`, category: `Oleaginosas & Despensa`, commonKey: `pasta de amendoim` }
+                  ]
+                },
+                {
+                  id: `ig-lm-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `ig23`, name: `Abacate`, qty: 60, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `abacate` },
+                    { id: `ig24`, name: `Whey protein`, qty: 1, unit: `scoop`, category: `Proteínas & Ovos`, commonKey: `whey protein` },
+                    { id: `ig25`, name: `Leite em pó`, qty: 3, unit: `colheres de sopa`, category: `Laticínios & Queijos`, commonKey: `leite em po` },
+                    { id: `ig26`, name: `Farelo de aveia`, qty: 1, unit: `colher de sopa`, category: `Grãos, Pães & Massas`, commonKey: `farelo de aveia` }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            id: `meal-almoco`,
+            name: `Almoço`,
+            time: `11:00`,
+            amanda: {
+              selectedOptionId: `am-alm-1`,
+              checked: false,
+              options: [
+                {
+                  id: `am-alm-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `am20`, name: `Salada crua`, qty: 0, unit: `à vontade (meio prato)`, category: `Hortifrúti & Saladas`, commonKey: `salada crua` },
+                    { id: `am21`, name: `Arroz`, qty: 120, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `am22`, name: `Feijão verde`, qty: 90, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `feijao verde` },
+                    { id: `am23`, name: `Filé de frango cozido sem pele`, qty: 120, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de frango` }
+                  ]
+                },
+                {
+                  id: `am-alm-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `am24`, name: `Salada refogada ou no forno`, qty: 80, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `salada refogada` },
+                    { id: `am25`, name: `Carne bovina assada`, qty: 100, unit: `g`, category: `Proteínas & Ovos`, commonKey: `carne bovina assada` },
+                    { id: `am26`, name: `Feijão sem carne gorda`, qty: 100, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `feijao` },
+                    { id: `am27`, name: `Purê de batata`, qty: 130, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `pure de batata` }
+                  ]
+                },
+                {
+                  id: `am-alm-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `am28`, name: `Salada crua`, qty: 0, unit: `à vontade`, category: `Hortifrúti & Saladas`, commonKey: `salada crua` },
+                    { id: `am29`, name: `Filé de peixe cozido ou assado`, qty: 180, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de peixe` },
+                    { id: `am30`, name: `Arroz`, qty: 120, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `am31`, name: `Feijão`, qty: 100, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `feijao` }
+                  ]
+                }
+              ]
+            },
+            igor: {
+              selectedOptionId: `ig-alm-1`,
+              checked: false,
+              options: [
+                {
+                  id: `ig-alm-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `ig27`, name: `Salada crua`, qty: 0, unit: `à vontade (meio prato)`, category: `Hortifrúti & Saladas`, commonKey: `salada crua` },
+                    { id: `ig28`, name: `Arroz`, qty: 250, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `ig29`, name: `Feijão verde`, qty: 100, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `feijao verde` },
+                    { id: `ig30`, name: `Filé de frango cozido sem pele`, qty: 150, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de frango` },
+                    { id: `ig31`, name: `Batata doce`, qty: 150, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `batata doce` },
+                    { id: `ig32`, name: `Suco de maracujá`, qty: 250, unit: `ml`, category: `Oleaginosas & Despensa`, commonKey: `suco de maracuja` }
+                  ]
+                },
+                {
+                  id: `ig-alm-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `ig33`, name: `Salada refogada ou no forno`, qty: 80, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `salada refogada` },
+                    { id: `ig34`, name: `Carne bovina assada`, qty: 120, unit: `g`, category: `Proteínas & Ovos`, commonKey: `carne bovina assada` },
+                    { id: `ig35`, name: `Feijão sem carne gorda`, qty: 100, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `feijao` },
+                    { id: `ig36`, name: `Arroz branco`, qty: 250, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `ig37`, name: `Macarrão`, qty: 150, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `macarrao` },
+                    { id: `ig38`, name: `Suco de acerola`, qty: 250, unit: `ml`, category: `Oleaginosas & Despensa`, commonKey: `suco de acerola` }
+                  ]
+                },
+                {
+                  id: `ig-alm-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `ig39`, name: `Salada crua`, qty: 0, unit: `à vontade`, category: `Hortifrúti & Saladas`, commonKey: `salada crua` },
+                    { id: `ig40`, name: `Filé de peixe cozido ou assado`, qty: 180, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de peixe` },
+                    { id: `ig41`, name: `Arroz`, qty: 250, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `ig42`, name: `Feijão`, qty: 100, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `feijao` },
+                    { id: `ig43`, name: `Macaxeira`, qty: 150, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `macaxeira` },
+                    { id: `ig44`, name: `Suco de maracujá`, qty: 250, unit: `ml`, category: `Oleaginosas & Despensa`, commonKey: `suco de maracuja` }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            id: `meal-lanche-tarde`,
+            name: `Lanche da tarde`,
+            time: `16:00`,
+            amanda: {
+              selectedOptionId: `am-lt-1`,
+              checked: false,
+              options: [
+                {
+                  id: `am-lt-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `am32`, name: `Banana (panqueca)`, qty: 1, unit: `unidade`, category: `Hortifrúti & Saladas`, commonKey: `banana` },
+                    { id: `am33`, name: `Ovo (panqueca)`, qty: 1, unit: `unidade`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `am34`, name: `Whey protein (panqueca)`, qty: 1, unit: `scoop`, category: `Proteínas & Ovos`, commonKey: `whey protein` },
+                    { id: `am35`, name: `Farelo de aveia (panqueca)`, qty: 1, unit: `colher`, category: `Grãos, Pães & Massas`, commonKey: `farelo de aveia` }
+                  ]
+                },
+                {
+                  id: `am-lt-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `am36`, name: `Rap 10 integral`, qty: 1, unit: `unidade`, category: `Grãos, Pães & Massas`, commonKey: `rap 10 integral` },
+                    { id: `am37`, name: `Filé de frango desfiado`, qty: 60, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de frango` },
+                    { id: `am38`, name: `Requeijão light`, qty: 20, unit: `g`, category: `Laticínios & Queijos`, commonKey: `requeijao light` }
+                  ]
+                },
+                {
+                  id: `am-lt-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `am39`, name: `Iogurte natural`, qty: 1, unit: `copo`, category: `Laticínios & Queijos`, commonKey: `iogurte natural` },
+                    { id: `am40`, name: `Amendoim`, qty: 20, unit: `g`, category: `Oleaginosas & Despensa`, commonKey: `amendoim` }
+                  ]
+                }
+              ]
+            },
+            igor: {
+              selectedOptionId: `ig-lt-1`,
+              checked: false,
+              options: [
+                {
+                  id: `ig-lt-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `ig45`, name: `Pão (sanduíche natural)`, qty: 2, unit: `fatias`, category: `Grãos, Pães & Massas`, commonKey: `pao integral` },
+                    { id: `ig46`, name: `Atum`, qty: 80, unit: `g`, category: `Proteínas & Ovos`, commonKey: `atum` },
+                    { id: `ig47`, name: `Requeijão light`, qty: 20, unit: `g`, category: `Laticínios & Queijos`, commonKey: `requeijao light` },
+                    { id: `ig48`, name: `Iogurte desnatado`, qty: 200, unit: `ml`, category: `Laticínios & Queijos`, commonKey: `iogurte desnatado` }
+                  ]
+                },
+                {
+                  id: `ig-lt-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `ig49`, name: `Rap 10 integral`, qty: 1, unit: `unidade`, category: `Grãos, Pães & Massas`, commonKey: `rap 10 integral` },
+                    { id: `ig50`, name: `Banana`, qty: 1, unit: `unidade`, category: `Hortifrúti & Saladas`, commonKey: `banana` },
+                    { id: `ig51`, name: `Queijo coalho`, qty: 30, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `ig52`, name: `Doce de leite ou pasta de amendoim`, qty: 30, unit: `g`, category: `Oleaginosas & Despensa`, commonKey: `pasta de amendoim` }
+                  ]
+                },
+                {
+                  id: `ig-lt-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `ig53`, name: `Ovos (pão de queijo frigideira)`, qty: 2, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `ig54`, name: `Goma de tapioca`, qty: 60, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `goma de tapioca` },
+                    { id: `ig55`, name: `Requeijão light`, qty: 20, unit: `g`, category: `Laticínios & Queijos`, commonKey: `requeijao light` },
+                    { id: `ig56`, name: `Queijo ralado`, qty: 20, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo ralado` }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            id: `meal-jantar`,
+            name: `Jantar`,
+            time: `19:00`,
+            amanda: {
+              selectedOptionId: `am-jan-1`,
+              checked: false,
+              options: [
+                {
+                  id: `am-jan-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `am41`, name: `Cuscuz`, qty: 120, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `cuscuz` },
+                    { id: `am42`, name: `Carne bovina magra`, qty: 80, unit: `g`, category: `Proteínas & Ovos`, commonKey: `carne bovina magra` },
+                    { id: `am43`, name: `Queijo coalho`, qty: 25, unit: `g`, category: `Laticínios & Queijos`, commonKey: `queijo coalho` },
+                    { id: `am44`, name: `Vinagrete`, qty: 2, unit: `colheres de sopa`, category: `Hortifrúti & Saladas`, commonKey: `vinagrete` }
+                  ]
+                },
+                {
+                  id: `am-jan-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `am45`, name: `Salada crua`, qty: 0, unit: `à vontade`, category: `Hortifrúti & Saladas`, commonKey: `salada crua` },
+                    { id: `am46`, name: `Arroz`, qty: 120, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `am47`, name: `Filé de frango`, qty: 130, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de frango` },
+                    { id: `am48`, name: `Brócolis ao vapor`, qty: 80, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `brocolis` }
+                  ]
+                },
+                {
+                  id: `am-jan-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `am49`, name: `Macarrão integral`, qty: 150, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `macarrao integral` },
+                    { id: `am50`, name: `Carne moída bovina`, qty: 100, unit: `g`, category: `Proteínas & Ovos`, commonKey: `carne moida bovina` }
+                  ]
+                }
+              ]
+            },
+            igor: {
+              selectedOptionId: `ig-jan-1`,
+              checked: false,
+              options: [
+                {
+                  id: `ig-jan-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `ig57`, name: `Cuscuz`, qty: 160, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `cuscuz` },
+                    { id: `ig58`, name: `Carne bovina magra`, qty: 100, unit: `g`, category: `Proteínas & Ovos`, commonKey: `carne bovina magra` },
+                    { id: `ig59`, name: `Ovos`, qty: 2, unit: `unidades`, category: `Proteínas & Ovos`, commonKey: `ovos` },
+                    { id: `ig60`, name: `Vinagrete`, qty: 2, unit: `colheres de sopa`, category: `Hortifrúti & Saladas`, commonKey: `vinagrete` }
+                  ]
+                },
+                {
+                  id: `ig-jan-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `ig61`, name: `Salada crua`, qty: 0, unit: `à vontade`, category: `Hortifrúti & Saladas`, commonKey: `salada crua` },
+                    { id: `ig62`, name: `Arroz`, qty: 200, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `arroz` },
+                    { id: `ig63`, name: `Batata doce`, qty: 120, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `batata doce` },
+                    { id: `ig64`, name: `Filé de frango`, qty: 130, unit: `g`, category: `Proteínas & Ovos`, commonKey: `file de frango` },
+                    { id: `ig65`, name: `Brócolis ao vapor`, qty: 100, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `brocolis` }
+                  ]
+                },
+                {
+                  id: `ig-jan-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `ig66`, name: `Macarrão integral`, qty: 250, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `macarrao integral` },
+                    { id: `ig67`, name: `Carne moída bovina`, qty: 130, unit: `g`, category: `Proteínas & Ovos`, commonKey: `carne moida bovina` }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            id: `meal-ceia`,
+            name: `Ceia (caso sentir fome)`,
+            time: `21:30`,
+            amanda: {
+              selectedOptionId: `am-ceia-1`,
+              checked: false,
+              options: [
+                { id: `am-ceia-1`, label: `Opcional`, items: [] }
+              ]
+            },
+            igor: {
+              selectedOptionId: `ig-ceia-1`,
+              checked: false,
+              options: [
+                {
+                  id: `ig-ceia-1`,
+                  label: `Opção 1`,
+                  items: [
+                    { id: `ig68`, name: `Iogurte natural`, qty: 200, unit: `ml`, category: `Laticínios & Queijos`, commonKey: `iogurte natural` },
+                    { id: `ig69`, name: `Uva`, qty: 15, unit: `unidades`, category: `Hortifrúti & Saladas`, commonKey: `uva` }
+                  ]
+                },
+                {
+                  id: `ig-ceia-2`,
+                  label: `Opção 2`,
+                  items: [
+                    { id: `ig70`, name: `Whey protein`, qty: 2, unit: `scoops`, category: `Proteínas & Ovos`, commonKey: `whey protein` }
+                  ]
+                },
+                {
+                  id: `ig-ceia-3`,
+                  label: `Opção 3`,
+                  items: [
+                    { id: `ig71`, name: `Mamão`, qty: 120, unit: `g`, category: `Hortifrúti & Saladas`, commonKey: `mamao` },
+                    { id: `ig72`, name: `Farelo de aveia`, qty: 30, unit: `g`, category: `Grãos, Pães & Massas`, commonKey: `farelo de aveia` }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        shoppingChecked: {},
+        customShoppingItems: []
+      };
+    }
+
+    let appState = createDefaultState();
+    let evolutionChartInstance = null;
+    let toastTimer = null;
+
+    /* ============================================================
+       UTILITIES & PERSISTENCE (via window.notebookAppApi)
+    ============================================================ */
+    function uid(prefix) {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return ``;
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function normalizeKey(str) {
+      return String(str || ``)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``)
+        .replace(/\(.*?\)/g, ``)
+        .replace(/[^a-z0-9\s]/g, ` `)
+        .replace(/\s+/g, ` `)
+        .trim();
+    }
+
+    function getItemKey(item) {
+      if (item.commonKey && item.commonKey.trim()) return normalizeKey(item.commonKey);
+      return normalizeKey(item.name);
+    }
+
+    function formatQty(qty, unit) {
+      const n = Number(qty);
+      if (!qty || Number.isNaN(n) || n <= 0) {
+        return unit ? `${unit}` : `à vontade`;
+      }
+      const formatted = Number.isInteger(n) ? String(n) : n.toFixed(1).replace(`.`, `,`);
+      return unit ? `${formatted} ${unit}` : formatted;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById(`toast-banner`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove(`is-visible`);
+      }, 2400);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        console.warn(`Erro ao salvar estado:`, err);
+      }
+    }
+
+    function getSelectedOption(personPlan) {
+      if (!personPlan || !Array.isArray(personPlan.options) || personPlan.options.length === 0) return null;
+      return personPlan.options.find(o => o.id === personPlan.selectedOptionId) || personPlan.options[0];
+    }
+
+    function getCommonKeysInMeal(meal) {
+      const amOpt = getSelectedOption(meal.amanda);
+      const igOpt = getSelectedOption(meal.igor);
+      if (!amOpt || !igOpt) return new Set();
+      const amKeys = new Set(amOpt.items.map(getItemKey));
+      const shared = new Set();
+      igOpt.items.forEach(item => {
+        const k = getItemKey(item);
+        if (amKeys.has(k)) shared.add(k);
+      });
+      return shared;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* ============================================================
+       NAVIGATION & VIEW SWITCHING
+    ============================================================ */
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll(`.view-panel`).forEach(panel => {
+        panel.classList.toggle(`is-active`, panel.id === `view-${tabName}`);
+      });
+      document.querySelectorAll(`.nav-tab`).forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle(`is-active`, active);
+        btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+      });
+      document.querySelectorAll(`.bottom-nav-btn`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.tab === tabName);
+      });
+
+      if (tabName === `prep`) renderPrepCalculator();
+      if (tabName === `shopping`) renderShoppingList();
+      if (tabName === `measures`) renderMeasuresView();
+      persistState();
+    }
+
+    function setProfileView(profileView) {
+      appState.activeProfileView = profileView;
+      document.querySelectorAll(`.top-nav .seg-btn`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.profile === profileView);
+      });
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+    }
+
+    function toggleEditMode() {
+      appState.editMode = !appState.editMode;
+      const btn = document.getElementById(`btn-toggle-edit`);
+      const lbl = document.getElementById(`edit-mode-label`);
+      if (btn) btn.classList.toggle(`is-active`, appState.editMode);
+      if (lbl) lbl.textContent = appState.editMode ? `Concluir edição` : `Editar plano`;
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(appState.editMode ? `Modo edição ativado — personalize horários, alimentos e metas` : `Modo edição encerrado`);
+    }
+
+    /* ============================================================
+       PROFILE SUMMARY & DAILY PROGRESS
+    ============================================================ */
+    function renderProfileSummary() {
+      const container = document.getElementById(`profile-summary-strip`);
+      if (!container) return;
+
+      const view = appState.activeProfileView;
+      const list = view === `couple` ? [`amanda`, `igor`] : [view];
+
+      container.innerHTML = list.map(pid => {
+        const prof = appState.profiles[pid];
+        const totalMeals = appState.meals.filter(m => {
+          const opt = getSelectedOption(m[pid]);
+          return opt && opt.items.length > 0;
+        }).length;
+        const doneMeals = appState.meals.filter(m => {
+          const opt = getSelectedOption(m[pid]);
+          return opt && opt.items.length > 0 && m[pid].checked;
+        }).length;
+        const pct = totalMeals > 0 ? Math.round((doneMeals / totalMeals) * 100) : 0;
+        const latest = prof.measurements[prof.measurements.length - 1];
+        const currentWeight = latest ? latest.weight : 0;
+        const tagClass = pid === `amanda` ? `tag-sage` : `tag-slate`;
+
+        return `
+          <article class="profile-card is-${pid}">
+            <div class="profile-card-top">
+              <div>
+                <h2 class="profile-name">${escapeHtml(prof.shortName)}</h2>
+                <div class="goal-row" style="margin-top: 4px;">
+                  <span class="tag ${tagClass}">Objetivo: ${escapeHtml(prof.goal)}</span>
+                  <span class="tag tag-neutral tabular">${currentWeight.toFixed(1).replace(`.`, `,`)} kg · Meta ${Number(prof.targetWeight).toFixed(1).replace(`.`, `,`)} kg</span>
+                </div>
+              </div>
+              ${appState.editMode ? `
+                <button type="button" class="btn btn-sm" onclick="openEditProfileModal('${pid}')">
+                  <i data-lucide="pencil" width="14" height="14" aria-hidden="true"></i>
+                  <span>Meta</span>
+                </button>
+              ` : ``}
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso diário de ${escapeHtml(prof.shortName)}">
+              <div class="progress-fill is-${pid}" style="width: ${pct}%;"></div>
+            </div>
+            <div class="progress-meta tabular">
+              <span>${doneMeals} de ${totalMeals} refeições concluídas hoje</span>
+              <strong>${pct}%</strong>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    /* ============================================================
+       VIEW 1: DAILY MEAL TIMELINE
+    ============================================================ */
+    function renderTimeline() {
+      const container = document.getElementById(`timeline-container`);
+      if (!container) return;
+
+      const dateBadge = document.getElementById(`timeline-date-badge`);
+      if (dateBadge) {
+        const now = new Date();
+        dateBadge.textContent = now.toLocaleDateString(`pt-BR`, { weekday: `long`, day: `2-digit`, month: `short` });
+      }
+
+      const view = appState.activeProfileView;
+      const isCouple = view === `couple`;
+
+      if (appState.meals.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p style="margin:0;">Nenhuma refeição cadastrada ainda.</p>
+            <button type="button" class="btn btn-primary" onclick="openAddMealModal()">Adicionar primeira refeição</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.meals.map((meal, idx) => {
+        const sharedKeys = isCouple ? getCommonKeysInMeal(meal) : new Set();
+        const peopleToShow = isCouple ? [`amanda`, `igor`] : [view];
+
+        const allShownDone = peopleToShow.every(pid => {
+          const opt = getSelectedOption(meal[pid]);
+          return !opt || opt.items.length === 0 || meal[pid].checked;
+        }) && peopleToShow.some(pid => {
+          const opt = getSelectedOption(meal[pid]);
+          return opt && opt.items.length > 0;
+        });
+
+        const columnsHtml = peopleToShow.map(pid => renderPersonMealPane(meal, pid, sharedKeys, isCouple)).join(``);
+
+        return `
+          <article class="meal-slot ${allShownDone ? `is-all-done` : ``}" id="slot-${meal.id}">
+            <div class="meal-slot-header">
+              <div class="meal-slot-title-group">
+                <span class="time-badge">
+                  <i data-lucide="clock" width="14" height="14" aria-hidden="true"></i>
+                  <span>${escapeHtml(meal.time)}</span>
+                </span>
+                <h3 class="subhead">${escapeHtml(meal.name)}</h3>
+                ${isCouple && sharedKeys.size > 0 ? `<span class="tag tag-warm">${sharedKeys.size} em comum</span>` : ``}
+              </div>
+
+              ${appState.editMode ? `
+                <div class="toolbar-right">
+                  <button type="button" class="btn btn-icon-sm" onclick="moveMeal('${meal.id}', -1)" ${idx === 0 ? `disabled` : ``} title="Subir refeição" aria-label="Subir refeição">
+                    <i data-lucide="arrow-up" width="15" height="15" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="btn btn-icon-sm" onclick="moveMeal('${meal.id}', 1)" ${idx === appState.meals.length - 1 ? `disabled` : ``} title="Descer refeição" aria-label="Descer refeição">
+                    <i data-lucide="arrow-down" width="15" height="15" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm" onclick="openEditMealModal('${meal.id}')">
+                    <i data-lucide="pencil" width="14" height="14" aria-hidden="true"></i>
+                    <span>Horário / Nome</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteMeal('${meal.id}', this)">
+                    <i data-lucide="trash-2" width="14" height="14" aria-hidden="true"></i>
+                    <span>Excluir</span>
+                  </button>
+                </div>
+              ` : ``}
+            </div>
+
+            <div class="meal-columns ${isCouple ? `is-couple` : ``}">
+              ${columnsHtml}
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    function renderPersonMealPane(meal, pid, sharedKeys, isCouple) {
+      const plan = meal[pid];
+      const prof = appState.profiles[pid];
+      const activeOpt = getSelectedOption(plan);
+      const items = activeOpt ? activeOpt.items : [];
+
+      const optionPills = plan.options.map(opt => `
+        <button type="button" class="opt-pill ${activeOpt && opt.id === activeOpt.id ? `is-selected` : ``}"
+          onclick="selectMealOption('${meal.id}', '${pid}', '${opt.id}')">
+          ${escapeHtml(opt.label)}
+        </button>
+      `).join(``);
+
+      const itemsHtml = items.length === 0
+        ? `<div class="empty-state" style="padding: var(--space-md);">
+             <span style="font-size: 0.875rem;">Sem alimentos nesta opção.</span>
+             <button type="button" class="btn btn-sm" onclick="openAddFoodModal('${meal.id}', '${pid}', '${activeOpt ? activeOpt.id : ``}')">
+               <i data-lucide="plus" width="14" height="14" aria-hidden="true"></i>
+               <span>Adicionar alimento</span>
+             </button>
+           </div>`
+        : `<ul class="food-list">
+            ${items.map((item, idx) => {
+              const isShared = isCouple && sharedKeys.has(getItemKey(item));
+              return `
+                <li class="food-row ${isShared ? `is-shared` : ``}">
+                  <div class="food-info">
+                    <span class="food-name">${escapeHtml(item.name)}</span>
+                    <div class="food-meta">
+                      <span>${escapeHtml(item.category)}</span>
+                      ${isShared ? `<span class="tag tag-warm" style="padding: 0 6px;">Comum</span>` : ``}
+                    </div>
+                  </div>
+                  <div class="food-actions">
+                    <span class="food-qty">${escapeHtml(formatQty(item.qty, item.unit))}</span>
+                    ${appState.editMode ? `
+                      <button type="button" class="btn btn-icon-sm" onclick="moveFoodItem('${meal.id}', '${pid}', '${activeOpt.id}', '${item.id}', -1)" ${idx === 0 ? `disabled` : ``} aria-label="Mover item para cima">
+                        <i data-lucide="chevron-up" width="14" height="14" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="btn btn-icon-sm" onclick="moveFoodItem('${meal.id}', '${pid}', '${activeOpt.id}', '${item.id}', 1)" ${idx === items.length - 1 ? `disabled` : ``} aria-label="Mover item para baixo">
+                        <i data-lucide="chevron-down" width="14" height="14" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="btn btn-icon-sm" onclick="openEditFoodModal('${meal.id}', '${pid}', '${activeOpt.id}', '${item.id}')" aria-label="Editar alimento">
+                        <i data-lucide="pencil" width="14" height="14" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="btn btn-icon-sm btn-danger-outline" onclick="deleteFoodItem('${meal.id}', '${pid}', '${activeOpt.id}', '${item.id}', this)" aria-label="Remover alimento">
+                        <i data-lucide="trash-2" width="14" height="14" aria-hidden="true"></i>
+                      </button>
+                    ` : ``}
+                  </div>
+                </li>
+              `;
+            }).join(``)}
+          </ul>`;
+
+      return `
+        <div class="person-meal-pane is-${pid} ${plan.checked ? `is-checked` : ``}">
+          <div class="pane-head">
+            <div class="pane-person-title">
+              <span>${escapeHtml(prof.shortName)}</span>
+              <span class="tag ${pid === `amanda` ? `tag-sage` : `tag-slate`}">${escapeHtml(prof.goal)}</span>
+            </div>
+            <button type="button" class="check-pill ${plan.checked ? `is-done` : ``}" onclick="toggleMealChecked('${meal.id}', '${pid}')">
+              <i data-lucide="${plan.checked ? `check-circle-2` : `circle`}" width="16" height="16" aria-hidden="true"></i>
+              <span>${plan.checked ? `Concluída` : `Marcar`}</span>
+            </button>
+          </div>
+
+          <div class="option-bar">
+            ${optionPills}
+            ${appState.editMode ? `
+              <button type="button" class="btn btn-sm" onclick="addMealOption('${meal.id}', '${pid}')" title="Adicionar nova opção">
+                <i data-lucide="plus" width="13" height="13" aria-hidden="true"></i>
+                <span>Opção</span>
+              </button>
+              ${activeOpt ? `
+                <button type="button" class="btn btn-sm" onclick="openRenameOptionModal('${meal.id}', '${pid}', '${activeOpt.id}')" title="Renomear opção">
+                  <i data-lucide="tag" width="13" height="13" aria-hidden="true"></i>
+                </button>
+              ` : ``}
+              ${plan.options.length > 1 && activeOpt ? `
+                <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteMealOption('${meal.id}', '${pid}', '${activeOpt.id}', this)" title="Excluir esta opção">
+                  <i data-lucide="x" width="13" height="13" aria-hidden="true"></i>
+                </button>
+              ` : ``}
+            ` : ``}
+          </div>
+
+          ${itemsHtml}
+
+          ${appState.editMode && activeOpt ? `
+            <div style="display:flex; justify-content:flex-start; padding-top: 4px;">
+              <button type="button" class="btn btn-sm" onclick="openAddFoodModal('${meal.id}', '${pid}', '${activeOpt.id}')">
+                <i data-lucide="plus" width="14" height="14" aria-hidden="true"></i>
+                <span>Adicionar alimento</span>
+              </button>
+            </div>
+          ` : ``}
+        </div>
+      `;
+    }
+
+    function selectMealOption(mealId, pid, optId) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      meal[pid].selectedOptionId = optId;
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+    }
+
+    function toggleMealChecked(mealId, pid) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      meal[pid].checked = !meal[pid].checked;
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+    }
+
+    function resetDailyChecks(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar zerar?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            if (span) span.textContent = `Zerar check-ins de hoje`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Zerar check-ins de hoje`;
+      }
+      appState.meals.forEach(m => {
+        m.amanda.checked = false;
+        m.igor.checked = false;
+      });
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(`Check-ins de hoje zerados`);
+    }
+
+    function moveMeal(mealId, dir) {
+      const idx = appState.meals.findIndex(m => m.id === mealId);
+      if (idx === -1) return;
+      const target = idx + dir;
+      if (target < 0 || target >= appState.meals.length) return;
+      const tmp = appState.meals[idx];
+      appState.meals[idx] = appState.meals[target];
+      appState.meals[target] = tmp;
+      renderTimeline();
+      persistState();
+    }
+
+    function deleteMeal(mealId, btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-danger-outline`);
+        btn.classList.add(`btn-danger-armed`);
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.add(`btn-danger-outline`);
+            btn.classList.remove(`btn-danger-armed`);
+            if (span) span.textContent = `Excluir`;
+          }
+        }, 3000);
+        return;
+      }
+      appState.meals = appState.meals.filter(m => m.id !== mealId);
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(`Refeição removida`);
+    }
+
+    function addMealOption(mealId, pid) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const num = meal[pid].options.length + 1;
+      const newOpt = { id: uid(`opt`), label: `Opção ${num}`, items: [] };
+      meal[pid].options.push(newOpt);
+      meal[pid].selectedOptionId = newOpt.id;
+      renderTimeline();
+      persistState();
+      showToast(`${newOpt.label} adicionada`);
+    }
+
+    function deleteMealOption(mealId, pid, optId, btn) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal || meal[pid].options.length <= 1) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-danger-outline`);
+        btn.classList.add(`btn-danger-armed`);
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.add(`btn-danger-outline`);
+            btn.classList.remove(`btn-danger-armed`);
+          }
+        }, 2500);
+        return;
+      }
+      meal[pid].options = meal[pid].options.filter(o => o.id !== optId);
+      meal[pid].selectedOptionId = meal[pid].options[0].id;
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(`Opção removida`);
+    }
+
+    function moveFoodItem(mealId, pid, optId, itemId, dir) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const opt = meal[pid].options.find(o => o.id === optId);
+      if (!opt) return;
+      const idx = opt.items.findIndex(i => i.id === itemId);
+      const target = idx + dir;
+      if (idx === -1 || target < 0 || target >= opt.items.length) return;
+      const tmp = opt.items[idx];
+      opt.items[idx] = opt.items[target];
+      opt.items[target] = tmp;
+      renderTimeline();
+      persistState();
+    }
+
+    function deleteFoodItem(mealId, pid, optId, itemId, btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-danger-outline`);
+        btn.classList.add(`btn-danger-armed`);
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.add(`btn-danger-outline`);
+            btn.classList.remove(`btn-danger-armed`);
+          }
+        }, 2500);
+        return;
+      }
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const opt = meal[pid].options.find(o => o.id === optId);
+      if (!opt) return;
+      opt.items = opt.items.filter(i => i.id !== itemId);
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(`Alimento removido`);
+    }
+
+    /* ============================================================
+       MODALS FOR FULL EDITING
+    ============================================================ */
+    function openModal(title, bodyHtml) {
+      const backdrop = document.getElementById(`modal-backdrop`);
+      const titleEl = document.getElementById(`modal-title`);
+      const bodyEl = document.getElementById(`modal-body`);
+      if (!backdrop || !titleEl || !bodyEl) return;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHtml;
+      backdrop.classList.add(`is-open`);
+      refreshIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById(`modal-backdrop`);
+      if (backdrop) backdrop.classList.remove(`is-open`);
+    }
+
+    function openAddMealModal() {
+      openModal(`Nova refeição`, `
+        <form onsubmit="handleAddMealSubmit(event)" style="display:grid; gap:var(--space-md);">
+          <div class="field">
+            <label for="new-meal-name">Nome da refeição</label>
+            <input id="new-meal-name" class="input" type="text" required placeholder="Ex.: Pré-treino">
+          </div>
+          <div class="field">
+            <label for="new-meal-time">Horário</label>
+            <input id="new-meal-time" class="input tabular" type="time" value="15:00" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Criar refeição</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddMealSubmit(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById(`new-meal-name`);
+      const timeEl = document.getElementById(`new-meal-time`);
+      const name = nameEl ? nameEl.value.trim() : ``;
+      const time = timeEl ? timeEl.value.trim() : `12:00`;
+      if (!name) return;
+
+      const amOptId = uid(`opt`);
+      const igOptId = uid(`opt`);
+      appState.meals.push({
+        id: uid(`meal`),
+        name,
+        time,
+        amanda: { selectedOptionId: amOptId, checked: false, options: [{ id: amOptId, label: `Opção 1`, items: [] }] },
+        igor: { selectedOptionId: igOptId, checked: false, options: [{ id: igOptId, label: `Opção 1`, items: [] }] }
+      });
+      closeModal();
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(`Refeição "${name}" adicionada`);
+    }
+
+    function openEditMealModal(mealId) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      openModal(`Editar refeição`, `
+        <form onsubmit="handleEditMealSubmit(event, '${meal.id}')" style="display:grid; gap:var(--space-md);">
+          <div class="field">
+            <label for="edit-meal-name">Nome da refeição</label>
+            <input id="edit-meal-name" class="input" type="text" value="${escapeHtml(meal.name)}" required>
+          </div>
+          <div class="field">
+            <label for="edit-meal-time">Horário</label>
+            <input id="edit-meal-time" class="input tabular" type="time" value="${escapeHtml(meal.time)}" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar alterações</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleEditMealSubmit(e, mealId) {
+      e.preventDefault();
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const nameEl = document.getElementById(`edit-meal-name`);
+      const timeEl = document.getElementById(`edit-meal-time`);
+      if (nameEl && nameEl.value.trim()) meal.name = nameEl.value.trim();
+      if (timeEl && timeEl.value.trim()) meal.time = timeEl.value.trim();
+      closeModal();
+      renderTimeline();
+      persistState();
+      showToast(`Refeição atualizada`);
+    }
+
+    function openRenameOptionModal(mealId, pid, optId) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const opt = meal[pid].options.find(o => o.id === optId);
+      if (!opt) return;
+      openModal(`Renomear opção`, `
+        <form onsubmit="handleRenameOptionSubmit(event, '${mealId}', '${pid}', '${optId}')" style="display:grid; gap:var(--space-md);">
+          <div class="field">
+            <label for="rename-opt-input">Nome da opção</label>
+            <input id="rename-opt-input" class="input" type="text" value="${escapeHtml(opt.label)}" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleRenameOptionSubmit(e, mealId, pid, optId) {
+      e.preventDefault();
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const opt = meal[pid].options.find(o => o.id === optId);
+      const inp = document.getElementById(`rename-opt-input`);
+      if (opt && inp && inp.value.trim()) {
+        opt.label = inp.value.trim();
+      }
+      closeModal();
+      renderTimeline();
+      persistState();
+      showToast(`Opção renomeada`);
+    }
+
+    function openAddFoodModal(mealId, pid, optId) {
+      openFoodFormModal(`Adicionar alimento`, mealId, pid, optId, null);
+    }
+
+    function openEditFoodModal(mealId, pid, optId, itemId) {
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const opt = meal[pid].options.find(o => o.id === optId);
+      if (!opt) return;
+      const item = opt.items.find(i => i.id === itemId);
+      if (!item) return;
+      openFoodFormModal(`Editar alimento`, mealId, pid, optId, item);
+    }
+
+    function openFoodFormModal(title, mealId, pid, optId, existingItem) {
+      const categories = [
+        `Proteínas & Ovos`,
+        `Hortifrúti & Saladas`,
+        `Grãos, Pães & Massas`,
+        `Laticínios & Queijos`,
+        `Oleaginosas & Despensa`
+      ];
+      const item = existingItem || { name: ``, qty: 100, unit: `g`, category: `Proteínas & Ovos`, commonKey: `` };
+
+      openModal(title, `
+        <form onsubmit="handleSaveFoodSubmit(event, '${mealId}', '${pid}', '${optId}', '${existingItem ? existingItem.id : ``}')" style="display:grid; gap:var(--space-md);">
+          <div class="field">
+            <label for="food-name-input">Nome do alimento</label>
+            <input id="food-name-input" class="input" type="text" value="${escapeHtml(item.name)}" required>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="food-qty-input">Quantidade (0 = à vontade)</label>
+              <input id="food-qty-input" class="input tabular" type="number" step="0.5" min="0" value="${Number(item.qty) || 0}">
+            </div>
+            <div class="field">
+              <label for="food-unit-input">Unidade</label>
+              <input id="food-unit-input" class="input" type="text" value="${escapeHtml(item.unit)}" placeholder="g, ml, unidade, colher...">
+            </div>
+          </div>
+          <div class="field">
+            <label for="food-cat-input">Categoria (Lista de compras)</label>
+            <select id="food-cat-input" class="select">
+              ${categories.map(c => `<option value="${escapeHtml(c)}" ${item.category === c ? `selected` : ``}>${escapeHtml(c)}</option>`).join(``)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="food-common-input">Chave de preparo conjunto (opcional — igual nos dois planos para somar)</label>
+            <input id="food-common-input" class="input" type="text" value="${escapeHtml(item.commonKey || ``)}" placeholder="Ex.: arroz, file de frango, cuscuz">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar alimento</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleSaveFoodSubmit(e, mealId, pid, optId, itemId) {
+      e.preventDefault();
+      const meal = appState.meals.find(m => m.id === mealId);
+      if (!meal) return;
+      const opt = meal[pid].options.find(o => o.id === optId);
+      if (!opt) return;
+
+      const name = document.getElementById(`food-name-input`).value.trim();
+      const qty = parseFloat(document.getElementById(`food-qty-input`).value) || 0;
+      const unit = document.getElementById(`food-unit-input`).value.trim() || `g`;
+      const category = document.getElementById(`food-cat-input`).value;
+      const commonKey = document.getElementById(`food-common-input`).value.trim() || normalizeKey(name);
+
+      if (!name) return;
+
+      if (itemId) {
+        const idx = opt.items.findIndex(i => i.id === itemId);
+        if (idx !== -1) {
+          opt.items[idx] = { ...opt.items[idx], name, qty, unit, category, commonKey };
+        }
+      } else {
+        opt.items.push({ id: uid(`item`), name, qty, unit, category, commonKey });
+      }
+
+      closeModal();
+      renderProfileSummary();
+      renderTimeline();
+      persistState();
+      showToast(`Alimento salvo`);
+    }
+
+    function openEditProfileModal(pid) {
+      const prof = appState.profiles[pid];
+      if (!prof) return;
+      openModal(`Editar objetivo — ${prof.shortName}`, `
+        <form onsubmit="handleEditProfileSubmit(event, '${pid}')" style="display:grid; gap:var(--space-md);">
+          <div class="field">
+            <label for="prof-name-input">Nome completo</label>
+            <input id="prof-name-input" class="input" type="text" value="${escapeHtml(prof.name)}" required>
+          </div>
+          <div class="field">
+            <label for="prof-goal-input">Objetivo atual</label>
+            <input id="prof-goal-input" class="input" type="text" value="${escapeHtml(prof.goal)}" required>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="prof-target-input">Peso meta (kg)</label>
+              <input id="prof-target-input" class="input tabular" type="number" step="0.1" min="30" max="250" value="${prof.targetWeight}" required>
+            </div>
+            <div class="field">
+              <label for="prof-height-input">Altura (m)</label>
+              <input id="prof-height-input" class="input tabular" type="number" step="0.01" min="1.2" max="2.3" value="${prof.height}" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar perfil</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleEditProfileSubmit(e, pid) {
+      e.preventDefault();
+      const prof = appState.profiles[pid];
+      if (!prof) return;
+      prof.name = document.getElementById(`prof-name-input`).value.trim() || prof.name;
+      prof.goal = document.getElementById(`prof-goal-input`).value.trim() || prof.goal;
+      prof.targetWeight = parseFloat(document.getElementById(`prof-target-input`).value) || prof.targetWeight;
+      prof.height = parseFloat(document.getElementById(`prof-height-input`).value) || prof.height;
+      closeModal();
+      renderProfileSummary();
+      if (appState.activeTab === `measures`) renderMeasuresView();
+      persistState();
+      showToast(`Dados de ${prof.shortName} atualizados`);
+    }
+
+    /* ============================================================
+       VIEW 2: JOINT PREP CALCULATOR
+    ============================================================ */
+    function renderPrepCalculator() {
+      const scopeSelect = document.getElementById(`prep-scope-select`);
+      const daysInput = document.getElementById(`prep-days-input`);
+      const filterSelect = document.getElementById(`prep-filter-select`);
+      const kpiContainer = document.getElementById(`prep-kpi-cards`);
+      const resultsContainer = document.getElementById(`prep-results-container`);
+      if (!scopeSelect || !daysInput || !filterSelect || !kpiContainer || !resultsContainer) return;
+
+      const prevScope = scopeSelect.value || `all`;
+      scopeSelect.innerHTML = `<option value="all">Dia inteiro (opções selecionadas)</option>` +
+        appState.meals.map(m => `<option value="${m.id}">${escapeHtml(m.time)} — ${escapeHtml(m.name)}</option>`).join(``);
+      if ([...scopeSelect.options].some(o => o.value === prevScope)) {
+        scopeSelect.value = prevScope;
+      }
+
+      const days = Math.max(1, parseInt(daysInput.value, 10) || 1);
+      const showFilter = filterSelect.value;
+      const targetMeals = scopeSelect.value === `all`
+        ? appState.meals
+        : appState.meals.filter(m => m.id === scopeSelect.value);
+
+      const map = new Map();
+
+      function addItems(meal, pid) {
+        const opt = getSelectedOption(meal[pid]);
+        if (!opt) return;
+        opt.items.forEach(item => {
+          const key = getItemKey(item);
+          const unitNorm = (item.unit || `g`).toLowerCase().trim();
+          const bucketKey = `${key}__${unitNorm}`;
+          if (!map.has(bucketKey)) {
+            map.set(bucketKey, {
+              label: item.name,
+              unit: item.unit || ``,
+              category: item.category,
+              amandaQty: 0,
+              igorQty: 0,
+              meals: new Set()
+            });
+          }
+          const entry = map.get(bucketKey);
+          const q = Number(item.qty) || 0;
+          if (pid === `amanda`) entry.amandaQty += q * days;
+          else entry.igorQty += q * days;
+          entry.meals.add(meal.name);
+        });
+      }
+
+      targetMeals.forEach(meal => {
+        addItems(meal, `amanda`);
+        addItems(meal, `igor`);
+      });
+
+      const allEntries = Array.from(map.values());
+      const commonEntries = allEntries.filter(e => e.amandaQty > 0 && e.igorQty > 0);
+      const totalGramsCommon = commonEntries
+        .filter(e => e.unit.toLowerCase() === `g`)
+        .reduce((sum, e) => sum + e.amandaQty + e.igorQty, 0);
+
+      kpiContainer.innerHTML = `
+        <div class="kpi-tile">
+          <span class="label">Alimentos em comum</span>
+          <span class="kpi-value">${commonEntries.length}</span>
+          <span class="caption-sage">Prontos para preparar na mesma panela</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Total em gramas (comum)</span>
+          <span class="kpi-value">${totalGramsCommon.toLocaleString(`pt-BR`)} g</span>
+          <span class="caption-sage">Multiplicador: ${days}× ${days === 1 ? `dia` : `dias`}</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Itens individuais</span>
+          <span class="kpi-value">${allEntries.length - commonEntries.length}</span>
+          <span class="caption-sage">Exclusivos de Amanda ou Igor</span>
+        </div>
+      `;
+
+      const displayList = showFilter === `common` ? commonEntries : allEntries;
+      displayList.sort((a, b) => {
+        const aBoth = a.amandaQty > 0 && a.igorQty > 0 ? 1 : 0;
+        const bBoth = b.amandaQty > 0 && b.igorQty > 0 ? 1 : 0;
+        if (bBoth !== aBoth) return bBoth - aBoth;
+        return (b.amandaQty + b.igorQty) - (a.amandaQty + a.igorQty);
+      });
+
+      if (displayList.length === 0) {
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <p style="margin:0;">Nenhum alimento em comum encontrado nas opções selecionadas para este escopo.</p>
+            <span class="label">Troque as opções de refeição na aba "Refeições do dia" ou selecione "Em comum + individuais".</span>
+          </div>
+        `;
+        return;
+      }
+
+      resultsContainer.innerHTML = displayList.map(entry => {
+        const total = entry.amandaQty + entry.igorQty;
+        const amPct = total > 0 ? Math.round((entry.amandaQty / total) * 100) : 50;
+        const igPct = total > 0 ? 100 - amPct : 50;
+        const isCommon = entry.amandaQty > 0 && entry.igorQty > 0;
+
+        return `
+          <article class="prep-item-card">
+            <div class="prep-item-head">
+              <div>
+                <h3 class="subhead">${escapeHtml(entry.label)}</h3>
+                <div class="food-meta">
+                  <span class="tag ${isCommon ? `tag-warm` : `tag-neutral`}">${isCommon ? `Preparo conjunto` : `Individual`}</span>
+                  <span>${escapeHtml(Array.from(entry.meals).join(`, `))}</span>
+                </div>
+              </div>
+              <span class="prep-total-badge">${escapeHtml(formatQty(total, entry.unit))}</span>
+            </div>
+
+            <div class="split-bar" aria-hidden="true">
+              <div class="split-amanda" style="width: ${amPct}%;"></div>
+              <div class="split-igor" style="width: ${igPct}%;"></div>
+            </div>
+
+            <div class="split-legend">
+              <span>Amanda: <strong>${escapeHtml(formatQty(entry.amandaQty, entry.unit))}</strong> (${amPct}%)</span>
+              <span>Igor: <strong>${escapeHtml(formatQty(entry.igorQty, entry.unit))}</strong> (${igPct}%)</span>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    /* ============================================================
+       VIEW 3: SMART WEEKLY SHOPPING LIST
+    ============================================================ */
+    function renderShoppingList() {
+      const container = document.getElementById(`shopping-categories-container`);
+      const modeEl = document.getElementById(`shop-mode-select`);
+      const daysEl = document.getElementById(`shop-days-input`);
+      const personEl = document.getElementById(`shop-person-select`);
+      const tagEl = document.getElementById(`shop-progress-tag`);
+      if (!container || !modeEl || !daysEl || !personEl) return;
+
+      const mode = modeEl.value;
+      const days = Math.max(1, parseInt(daysEl.value, 10) || 7);
+      const personFilter = personEl.value;
+      const people = personFilter === `couple` ? [`amanda`, `igor`] : [personFilter];
+
+      const agg = new Map();
+
+      appState.meals.forEach(meal => {
+        people.forEach(pid => {
+          const opts = mode === `selected`
+            ? [getSelectedOption(meal[pid])].filter(Boolean)
+            : meal[pid].options;
+
+          const optionDivisor = mode === `all_options` && opts.length > 0 ? opts.length : 1;
+
+          opts.forEach(opt => {
+            opt.items.forEach(item => {
+              const key = `${getItemKey(item)}__${(item.unit || ``).toLowerCase().trim()}`;
+              if (!agg.has(key)) {
+                agg.set(key, {
+                  key,
+                  name: item.name,
+                  qty: 0,
+                  unit: item.unit || ``,
+                  category: item.category || `Oleaginosas & Despensa`,
+                  isCustom: false
+                });
+              }
+              const entry = agg.get(key);
+              const q = Number(item.qty) || 0;
+              entry.qty += (q * days) / optionDivisor;
+            });
+          });
+        });
+      });
+
+      appState.customShoppingItems.forEach(c => {
+        agg.set(c.id, {
+          key: c.id,
+          name: c.name,
+          qtyText: c.qtyText,
+          category: c.category,
+          isCustom: true
+        });
+      });
+
+      const categoriesOrder = [
+        `Proteínas & Ovos`,
+        `Hortifrúti & Saladas`,
+        `Grãos, Pães & Massas`,
+        `Laticínios & Queijos`,
+        `Oleaginosas & Despensa`
+      ];
+
+      const byCat = {};
+      categoriesOrder.forEach(c => { byCat[c] = []; });
+      agg.forEach(entry => {
+        if (!byCat[entry.category]) byCat[entry.category] = [];
+        byCat[entry.category].push(entry);
+      });
+
+      const allItems = Array.from(agg.values());
+      const checkedCount = allItems.filter(i => appState.shoppingChecked[i.key]).length;
+      if (tagEl) tagEl.textContent = `${checkedCount}/${allItems.length} em casa`;
+
+      container.innerHTML = Object.entries(byCat)
+        .filter(([, list]) => list.length > 0)
+        .map(([catName, list]) => {
+          list.sort((a, b) => a.name.localeCompare(b.name, `pt-BR`));
+          const catDone = list.filter(i => appState.shoppingChecked[i.key]).length;
+
+          return `
+            <article class="shop-cat-card">
+              <div class="shop-cat-head">
+                <h3 class="subhead">${escapeHtml(catName)}</h3>
+                <span class="label tabular">${catDone}/${list.length} em casa</span>
+              </div>
+              <div>
+                ${list.map(item => {
+                  const isHave = Boolean(appState.shoppingChecked[item.key]);
+                  const qtyDisplay = item.isCustom
+                    ? (item.qtyText || `1 un.`)
+                    : formatQty(Math.round(item.qty * 10) / 10, item.unit);
+
+                  return `
+                    <div class="shop-row ${isHave ? `is-have` : ``}">
+                      <label class="shop-check-label">
+                        <input type="checkbox" class="shop-checkbox" ${isHave ? `checked` : ``}
+                          onchange="toggleShoppingCheck('${escapeHtml(item.key)}')">
+                        <span class="shop-name">${escapeHtml(item.name)}</span>
+                      </label>
+                      <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="food-qty">${escapeHtml(qtyDisplay)}</span>
+                        ${item.isCustom ? `
+                          <button type="button" class="btn btn-icon-sm btn-danger-outline" onclick="removeCustomShoppingItem('${escapeHtml(item.key)}')" aria-label="Remover item avulso">
+                            <i data-lucide="x" width="14" height="14" aria-hidden="true"></i>
+                          </button>
+                        ` : ``}
+                      </div>
+                    </div>
+                  `;
+                }).join(``)}
+              </div>
+            </article>
+          `;
+        }).join(``);
+
+      refreshIcons();
+    }
+
+    function toggleShoppingCheck(key) {
+      appState.shoppingChecked[key] = !appState.shoppingChecked[key];
+      renderShoppingList();
+      persistState();
+    }
+
+    function clearShoppingChecks(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            if (span) span.textContent = `Desmarcar todos`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Desmarcar todos`;
+      }
+      appState.shoppingChecked = {};
+      renderShoppingList();
+      persistState();
+      showToast(`Lista de compras desmarcada`);
+    }
+
+    function addCustomShoppingItem() {
+      const nameEl = document.getElementById(`custom-shop-name`);
+      const qtyEl = document.getElementById(`custom-shop-qty`);
+      const catEl = document.getElementById(`custom-shop-cat`);
+      if (!nameEl || !nameEl.value.trim()) {
+        showToast(`Digite o nome do item primeiro`);
+        return;
+      }
+      appState.customShoppingItems.push({
+        id: uid(`shop`),
+        name: nameEl.value.trim(),
+        qtyText: qtyEl ? qtyEl.value.trim() : ``,
+        category: catEl ? catEl.value : `Oleaginosas & Despensa`
+      });
+      nameEl.value = ``;
+      if (qtyEl) qtyEl.value = ``;
+      renderShoppingList();
+      persistState();
+      showToast(`Item adicionado à lista`);
+    }
+
+    function removeCustomShoppingItem(id) {
+      appState.customShoppingItems = appState.customShoppingItems.filter(i => i.id !== id);
+      delete appState.shoppingChecked[id];
+      renderShoppingList();
+      persistState();
+    }
+
+    /* ============================================================
+       VIEW 4: BODY MEASURES & EVOLUTION
+    ============================================================ */
+    function setMeasurePerson(pid) {
+      appState.measurePerson = pid;
+      const btnAm = document.getElementById(`meas-tab-amanda`);
+      const btnIg = document.getElementById(`meas-tab-igor`);
+      if (btnAm) btnAm.classList.toggle(`is-active`, pid === `amanda`);
+      if (btnIg) btnIg.classList.toggle(`is-active`, pid === `igor`);
+      renderMeasuresView();
+      persistState();
+    }
+
+    function calcBmi(weight, height) {
+      if (!weight || !height) return 0;
+      return weight / (height * height);
+    }
+
+    function renderMeasuresView() {
+      const pid = appState.measurePerson || `amanda`;
+      const prof = appState.profiles[pid];
+      const sorted = [...prof.measurements].sort((a, b) => a.date.localeCompare(b.date));
+      const first = sorted[0];
+      const latest = sorted[sorted.length - 1];
+
+      const dateInput = document.getElementById(`meas-date`);
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+
+      const kpiEl = document.getElementById(`measure-kpis`);
+      if (kpiEl && latest && first) {
+        const delta = latest.weight - first.weight;
+        const deltaStr = `${delta > 0 ? `+` : ``}${delta.toFixed(1).replace(`.`, `,`)} kg`;
+        const bmi = calcBmi(latest.weight, prof.height);
+        const toTarget = prof.targetWeight - latest.weight;
+
+        kpiEl.innerHTML = `
+          <div class="kpi-tile">
+            <span class="label">Peso atual (${escapeHtml(prof.shortName)})</span>
+            <span class="kpi-value">${latest.weight.toFixed(1).replace(`.`, `,`)} kg</span>
+            <span class="caption-sage">Variação vs. início: ${deltaStr}</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">IMC atual · Altura ${prof.height.toFixed(2).replace(`.`, `,`)} m</span>
+            <span class="kpi-value">${bmi.toFixed(2).replace(`.`, `,`)}</span>
+            <span class="caption-sage">Meta de peso: ${Number(prof.targetWeight).toFixed(1).replace(`.`, `,`)} kg (${toTarget > 0 ? `+` : ``}${toTarget.toFixed(1).replace(`.`, `,`)} kg)</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Composição / Cintura</span>
+            <span class="kpi-value">${latest.fatPct ? `${latest.fatPct.toFixed(1).replace(`.`, `,`)}%` : (latest.cc ? `${latest.cc} cm` : `—`)}</span>
+            <span class="caption-sage">${latest.leanMass ? `Massa magra: ${latest.leanMass.toFixed(1).replace(`.`, `,`)} kg` : `Cintura (CC): ${latest.cc || `—`} cm · Abd: ${latest.cabd || `—`} cm`}</span>
+          </div>
+        `;
+      }
+
+      const baselineEl = document.getElementById(`baseline-details-grid`);
+      if (baselineEl && first) {
+        baselineEl.innerHTML = `
+          <article class="panel">
+            <div class="meal-slot-header">
+              <h3 class="subhead">Circunferências — ${escapeHtml(prof.shortName)} (cm)</h3>
+              <span class="tag ${pid === `amanda` ? `tag-sage` : `tag-slate`}">Último registro</span>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm);">
+              <div><span class="label">Braço (CB)</span><div class="tabular"><strong>${latest.cb ?? `—`}</strong> cm</div></div>
+              <div><span class="label">Peitoral (CP)</span><div class="tabular"><strong>${latest.cp ?? `—`}</strong> cm</div></div>
+              <div><span class="label">Cintura (CC)</span><div class="tabular"><strong>${latest.cc ?? `—`}</strong> cm</div></div>
+              <div><span class="label">Abdômen (CABD)</span><div class="tabular"><strong>${latest.cabd ?? `—`}</strong> cm</div></div>
+              <div><span class="label">Quadril (CQ)</span><div class="tabular"><strong>${latest.cq ?? `—`}</strong> cm</div></div>
+              <div><span class="label">Coxa</span><div class="tabular"><strong>${latest.coxa ?? `—`}</strong> cm</div></div>
+              <div><span class="label">Panturrilha</span><div class="tabular"><strong>${latest.pant ?? `—`}</strong> cm</div></div>
+            </div>
+          </article>
+          ${prof.skinfolds ? `
+            <article class="panel">
+              <div class="meal-slot-header">
+                <h3 class="subhead">Dobras cutâneas iniciais (mm)</h3>
+                <span class="tag tag-sage">Avaliação PDF</span>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm);">
+                <div><span class="label">Tríceps</span><div class="tabular"><strong>${prof.skinfolds.triceps}</strong> mm</div></div>
+                <div><span class="label">Escápula</span><div class="tabular"><strong>${prof.skinfolds.escapula}</strong> mm</div></div>
+                <div><span class="label">Tórax</span><div class="tabular"><strong>${prof.skinfolds.torax}</strong> mm</div></div>
+                <div><span class="label">Axilar</span><div class="tabular"><strong>${prof.skinfolds.axilar}</strong> mm</div></div>
+                <div><span class="label">Abdominal</span><div class="tabular"><strong>${prof.skinfolds.abd}</strong> mm</div></div>
+                <div><span class="label">Ilíaca</span><div class="tabular"><strong>${prof.skinfolds.iliaca}</strong> mm</div></div>
+                <div><span class="label">Coxa</span><div class="tabular"><strong>${prof.skinfolds.coxa}</strong> mm</div></div>
+              </div>
+            </article>
+          ` : `
+            <article class="panel">
+              <div class="meal-slot-header">
+                <h3 class="subhead">Dados iniciais de referência</h3>
+                <span class="tag tag-slate">Avaliação PDF</span>
+              </div>
+              <p style="margin: var(--space-sm) 0 0; color: var(--on-surface-variant); font-size: 0.92rem;">
+                Idade: <strong>${prof.age} anos</strong> · Altura: <strong>${prof.height.toFixed(2).replace(`.`, `,`)} m</strong> · Objetivo: <strong>${escapeHtml(prof.goal)}</strong>.
+                <br>${escapeHtml(prof.baselineNote)}
+              </p>
+            </article>
+          `}
+        `;
+      }
+
+      const tbody = document.getElementById(`measurements-tbody`);
+      if (tbody) {
+        tbody.innerHTML = [...sorted].reverse().map(m => {
+          const bmi = calcBmi(m.weight, prof.height);
+          const dateFmt = m.date.split(`-`).reverse().join(`/`);
+          return `
+            <tr>
+              <td>${escapeHtml(dateFmt)}</td>
+              <td><strong>${m.weight.toFixed(1).replace(`.`, `,`)} kg</strong></td>
+              <td>${bmi.toFixed(2).replace(`.`, `,`)}</td>
+              <td>${m.fatPct != null ? `${m.fatPct.toFixed(1).replace(`.`, `,`)}%` : `—`}</td>
+              <td>${m.leanMass != null ? `${m.leanMass.toFixed(1).replace(`.`, `,`)} kg` : `—`}</td>
+              <td>${m.cc ?? `—`} / ${m.cabd ?? `—`}</td>
+              <td>${m.cq ?? `—`} / ${m.cb ?? `—`} / ${m.coxa ?? `—`}</td>
+              <td>${escapeHtml(m.note || `—`)}</td>
+              <td>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="btn btn-icon-sm" onclick="openEditMeasurementModal('${pid}', '${m.id}')" aria-label="Editar registro">
+                    <i data-lucide="pencil" width="14" height="14" aria-hidden="true"></i>
+                  </button>
+                  ${sorted.length > 1 ? `
+                    <button type="button" class="btn btn-icon-sm btn-danger-outline" onclick="deleteMeasurement('${pid}', '${m.id}', this)" aria-label="Excluir registro">
+                      <i data-lucide="trash-2" width="14" height="14" aria-hidden="true"></i>
+                    </button>
+                  ` : ``}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      renderEvolutionChart(pid, sorted, prof.targetWeight);
+      refreshIcons();
+    }
+
+    function renderEvolutionChart(pid, sorted, targetWeight) {
+      const canvas = document.getElementById(`evolution-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const lineColor = styles.getPropertyValue(pid === `amanda` ? `--data-2` : `--data-1`).trim();
+      const targetColor = styles.getPropertyValue(`--data-3`).trim();
+      const gridColor = styles.getPropertyValue(`--outline-variant`).trim();
+      const textColor = styles.getPropertyValue(`--on-surface-variant`).trim();
+
+      const labels = sorted.map(m => m.date.split(`-`).reverse().join(`/`));
+      const weights = sorted.map(m => m.weight);
+      const targets = sorted.map(() => Number(targetWeight));
+
+      if (evolutionChartInstance) {
+        evolutionChartInstance.destroy();
+      }
+
+      evolutionChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `Peso (kg)`,
+              data: weights,
+              borderColor: lineColor,
+              backgroundColor: lineColor,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.25
+            },
+            {
+              label: `Meta (${Number(targetWeight).toFixed(1)} kg)`,
+              data: targets,
+              borderColor: targetColor,
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              labels: { color: textColor, boxWidth: 14 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor }
+            },
+            y: {
+              grid: { color: gridColor },
+              ticks: { color: textColor }
+            }
+          }
+        }
+      });
+    }
+
+    function handleAddMeasurement(e) {
+      e.preventDefault();
+      const pid = appState.measurePerson || `amanda`;
+      const prof = appState.profiles[pid];
+      const date = document.getElementById(`meas-date`).value;
+      const weight = parseFloat(document.getElementById(`meas-weight`).value);
+      if (!date || Number.isNaN(weight)) return;
+
+      const optNum = id => {
+        const v = document.getElementById(id).value;
+        return v !== `` ? parseFloat(v) : null;
+      };
+
+      const prev = prof.measurements[prof.measurements.length - 1] || {};
+      prof.measurements.push({
+        id: uid(`meas`),
+        date,
+        weight,
+        fatPct: optNum(`meas-fat`),
+        leanMass: optNum(`meas-lean`),
+        cb: optNum(`meas-cb`) ?? prev.cb ?? null,
+        cp: prev.cp ?? null,
+        cc: optNum(`meas-cc`) ?? prev.cc ?? null,
+        cabd: optNum(`meas-cabd`) ?? prev.cabd ?? null,
+        cq: optNum(`meas-cq`) ?? prev.cq ?? null,
+        coxa: optNum(`meas-coxa`) ?? prev.coxa ?? null,
+        pant: prev.pant ?? null,
+        note: document.getElementById(`meas-note`).value.trim()
+      });
+
+      [`meas-weight`, `meas-fat`, `meas-lean`, `meas-cc`, `meas-cabd`, `meas-cq`, `meas-cb`, `meas-coxa`, `meas-note`].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = ``;
+      });
+
+      renderProfileSummary();
+      renderMeasuresView();
+      persistState();
+      showToast(`Pesagem salva para ${prof.shortName}`);
+    }
+
+    function openEditMeasurementModal(pid, measId) {
+      const prof = appState.profiles[pid];
+      if (!prof) return;
+      const m = prof.measurements.find(x => x.id === measId);
+      if (!m) return;
+
+      openModal(`Editar registro — ${prof.shortName}`, `
+        <form onsubmit="handleEditMeasurementSubmit(event, '${pid}', '${measId}')" style="display:grid; gap:var(--space-md);">
+          <div class="form-grid">
+            <div class="field">
+              <label for="em-date">Data</label>
+              <input id="em-date" class="input tabular" type="date" value="${escapeHtml(m.date)}" required>
+            </div>
+            <div class="field">
+              <label for="em-weight">Peso (kg)</label>
+              <input id="em-weight" class="input tabular" type="number" step="0.1" value="${m.weight}" required>
+            </div>
+            <div class="field">
+              <label for="em-fat">% Gordura</label>
+              <input id="em-fat" class="input tabular" type="number" step="0.1" value="${m.fatPct ?? ``}">
+            </div>
+            <div class="field">
+              <label for="em-lean">Massa magra (kg)</label>
+              <input id="em-lean" class="input tabular" type="number" step="0.1" value="${m.leanMass ?? ``}">
+            </div>
+            <div class="field">
+              <label for="em-cc">Cintura CC (cm)</label>
+              <input id="em-cc" class="input tabular" type="number" step="0.5" value="${m.cc ?? ``}">
+            </div>
+            <div class="field">
+              <label for="em-cabd">Abdômen CABD (cm)</label>
+              <input id="em-cabd" class="input tabular" type="number" step="0.5" value="${m.cabd ?? ``}">
+            </div>
+            <div class="field">
+              <label for="em-cq">Quadril CQ (cm)</label>
+              <input id="em-cq" class="input tabular" type="number" step="0.5" value="${m.cq ?? ``}">
+            </div>
+            <div class="field">
+              <label for="em-cb">Braço CB (cm)</label>
+              <input id="em-cb" class="input tabular" type="number" step="0.5" value="${m.cb ?? ``}">
+            </div>
+          </div>
+          <div class="field">
+            <label for="em-note">Observação</label>
+            <input id="em-note" class="input" type="text" value="${escapeHtml(m.note || ``)}">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar alterações</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleEditMeasurementSubmit(e, pid, measId) {
+      e.preventDefault();
+      const prof = appState.profiles[pid];
+      if (!prof) return;
+      const m = prof.measurements.find(x => x.id === measId);
+      if (!m) return;
+
+      const optNum = id => {
+        const v = document.getElementById(id).value;
+        return v !== `` ? parseFloat(v) : null;
+      };
+
+      m.date = document.getElementById(`em-date`).value;
+      m.weight = parseFloat(document.getElementById(`em-weight`).value) || m.weight;
+      m.fatPct = optNum(`em-fat`);
+      m.leanMass = optNum(`em-lean`);
+      m.cc = optNum(`em-cc`);
+      m.cabd = optNum(`em-cabd`);
+      m.cq = optNum(`em-cq`);
+      m.cb = optNum(`em-cb`);
+      m.note = document.getElementById(`em-note`).value.trim();
+
+      closeModal();
+      renderProfileSummary();
+      renderMeasuresView();
+      persistState();
+      showToast(`Registro atualizado`);
+    }
+
+    function deleteMeasurement(pid, measId, btn) {
+      const prof = appState.profiles[pid];
+      if (!prof || prof.measurements.length <= 1) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-danger-outline`);
+        btn.classList.add(`btn-danger-armed`);
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.add(`btn-danger-outline`);
+            btn.classList.remove(`btn-danger-armed`);
+          }
+        }, 2500);
+        return;
+      }
+      prof.measurements = prof.measurements.filter(m => m.id !== measId);
+      renderProfileSummary();
+      renderMeasuresView();
+      persistState();
+      showToast(`Registro removido`);
+    }
+
+    /* ============================================================
+       PWA FILES & BACKUP EXPORT / IMPORT
+    ============================================================ */
+    function openPwaModal() {
+      openModal(`PWA, Backup & Restauração`, `
+        <p style="margin:0; font-size:0.92rem; color:var(--on-surface-variant);">
+          Este aplicativo já referencia <code>manifest.json</code> e registra <code>sw.js</code> automaticamente quando hospedado via HTTPS. Use os botões abaixo para baixar os arquivos complementares do PWA ou salvar um backup completo dos seus dados editados.
+        </p>
+        <div style="display:grid; gap:var(--space-sm);">
+          <button type="button" class="btn" onclick="downloadBackupJson()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            <span>Exportar backup JSON do plano e medidas</span>
+          </button>
+          <div class="field">
+            <label for="import-backup-input">Restaurar backup JSON</label>
+            <input id="import-backup-input" class="input" type="file" accept=".json" onchange="handleImportBackup(event)">
+          </div>
+          <button type="button" class="btn" onclick="downloadPwaManifest()">
+            <i data-lucide="file-code" width="16" height="16" aria-hidden="true"></i>
+            <span>Baixar manifest.json para hospedagem PWA</span>
+          </button>
+          <button type="button" class="btn" onclick="downloadPwaSw()">
+            <i data-lucide="shield-check" width="16" height="16" aria-hidden="true"></i>
+            <span>Baixar sw.js (Service Worker offline)</span>
+          </button>
+          <button type="button" class="btn btn-danger-outline" onclick="resetAllToDefault(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            <span>Restaurar plano original dos PDFs</span>
+          </button>
+        </div>
+      `);
+    }
+
+    function downloadTextFile(content, filename, contentType) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: contentType || `text/plain`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([content], { type: contentType || `text/plain` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function downloadBackupJson() {
+      downloadTextFile(JSON.stringify(appState, null, 2), `metanutri-backup.json`, `text/plain`);
+      showToast(`Backup exportado`);
+    }
+
+    function handleImportBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && parsed.profiles && parsed.meals) {
+            appState = parsed;
+            closeModal();
+            hydrateUi();
+            persistState();
+            showToast(`Backup restaurado com sucesso`);
+          } else {
+            showToast(`Arquivo inválido`);
+          }
+        } catch (err) {
+          showToast(`Erro ao ler arquivo JSON`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadPwaManifest() {
+      const manifest = {
+        name: `MetaNutri — Amanda & Igor`,
+        short_name: `MetaNutri`,
+        description: `Controle alimentar zen para o casal Amanda e Igor`,
+        start_url: `./`,
+        display: `standalone`,
+        background_color: `#f5f6f5`,
+        theme_color: `#3c5a6e`,
+        lang: `pt-BR`,
+        icons: [
+          {
+            src: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%233c5a6e'/%3E%3Cpath d='M54 126c18-42 54-66 84-66-3 36-27 69-66 78l-18-12z' fill='%23e3ebe2'/%3E%3C/svg%3E`,
+            sizes: `192x192`,
+            type: `image/svg+xml`
+          }
+        ]
+      };
+      downloadTextFile(JSON.stringify(manifest, null, 2), `manifest.json`, `text/plain`);
+      showToast(`manifest.json gerado`);
+    }
+
+    function downloadPwaSw() {
+      const swCode = `const CACHE_NAME = 'metanutri-v1';\nconst ASSETS = ['./', './index.html', './manifest.json'];\nself.addEventListener('install', (e) => {\n  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));\n});\nself.addEventListener('fetch', (e) => {\n  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));\n});\n`;
+      downloadTextFile(swCode, `sw.js`, `text/plain`);
+      showToast(`sw.js gerado`);
+    }
+
+    function resetAllToDefault(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar restauração completa?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            if (span) span.textContent = `Restaurar plano original dos PDFs`;
+          }
+        }, 3500);
+        return;
+      }
+      appState = createDefaultState();
+      closeModal();
+      hydrateUi();
+      persistState();
+      showToast(`Plano restaurado aos dados originais`);
+    }
+
+    /* ============================================================
+       INITIALIZATION & PWA SERVICE WORKER REGISTRATION
+    ============================================================ */
+    function hydrateUi() {
+      const editBtn = document.getElementById(`btn-toggle-edit`);
+      const editLbl = document.getElementById(`edit-mode-label`);
+      if (editBtn) editBtn.classList.toggle(`is-active`, Boolean(appState.editMode));
+      if (editLbl) editLbl.textContent = appState.editMode ? `Concluir edição` : `Editar plano`;
+
+      setProfileView(appState.activeProfileView || `couple`);
+      setMeasurePerson(appState.measurePerson || `amanda`);
+      switchTab(appState.activeTab || `timeline`);
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.profiles && saved.meals) {
+            appState = saved;
+          }
+        }
+      } catch (err) {
+        console.warn(`Iniciando com plano padrão:`, err);
+      }
+
+      hydrateUi();
+
+      if (`serviceWorker` in navigator && (window.location.protocol === `https:` || window.location.hostname === `localhost`)) {
+        navigator.serviceWorker.register(`sw.js`).catch(() => {});
+      }
+
+      window.addEventListener(`keydown`, (e) => {
+        if (e.key === `Escape`) closeModal();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
